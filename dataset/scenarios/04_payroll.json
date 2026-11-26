@@ -1,0 +1,30 @@
+{
+  "id": "payroll",
+  "domain": "human_resources",
+  "title": "Company payroll",
+  "description": "A company manages employee files, a payroll ledger and an HR audit log. HR assistants record working hours from employee timesheets, which are validated on entry. Payroll officers adjust salaries in the employee files. The finance director runs the monthly payroll into the payroll ledger and can consult a read-only payroll report. The person who adjusts salaries must not be the one who runs payroll. An external auditor certifies the procedures and checks the files.",
+  "model": {
+    "users": ["hr_assistant", "payroll_officer", "finance_director", "external_auditor"],
+    "certifiers": ["external_auditor"],
+    "cdis": ["employee_file", "payroll_ledger", "hr_audit_log"],
+    "udis": ["timesheet"],
+    "tps": [
+      {"name": "record_hours", "reads": ["timesheet"], "writes": ["employee_file", "hr_audit_log"], "validates_input": true},
+      {"name": "adjust_salary", "reads": ["employee_file"], "writes": ["employee_file", "hr_audit_log"]},
+      {"name": "run_payroll", "reads": ["employee_file"], "writes": ["payroll_ledger", "hr_audit_log"]},
+      {"name": "payroll_report", "reads": ["employee_file", "payroll_ledger"]}
+    ],
+    "ivps": [
+      {"name": "verify_employee_files", "checks": ["employee_file", "hr_audit_log"]},
+      {"name": "balance_payroll_ledger", "checks": ["payroll_ledger"]}
+    ],
+    "triples": [
+      {"user": "hr_assistant", "tp": "record_hours", "cdis": ["employee_file", "hr_audit_log"]},
+      {"user": "payroll_officer", "tp": "adjust_salary", "cdis": ["employee_file", "hr_audit_log"]},
+      {"user": "finance_director", "tp": "run_payroll", "cdis": ["payroll_ledger", "hr_audit_log"]},
+      {"user": "finance_director", "tp": "payroll_report", "cdis": ["employee_file", "payroll_ledger"]}
+    ],
+    "separation_of_duties": [{"first_tp": "adjust_salary", "second_tp": "run_payroll"}],
+    "audit_log": "hr_audit_log"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "pharmacy_dispensing",
+  "domain": "healthcare",
+  "title": "Pharmacy dispensing",
+  "description": "A pharmacy tracks its drug stock, a dispensing record and a pharmacy log. Pharmacy technicians enter paper prescriptions into the dispensing record after checking them. Pharmacists dispense the drugs and update the dispensing record. The pharmacy manager restocks the inventory from validated supplier delivery notes. Whoever enters a prescription may not dispense it. A regulatory inspector certifies the procedures and performs stock counts but never dispenses.",
+  "model": {
+    "users": ["pharmacy_technician", "pharmacist", "pharmacy_manager", "regulatory_inspector"],
+    "certifiers": ["regulatory_inspector"],
+    "cdis": ["dispensing_record", "drug_stock", "pharmacy_log"],
+    "udis": ["paper_prescription", "supplier_delivery_note"],
+    "tps": [
+      {"name": "enter_prescription", "reads": ["paper_prescription"], "writes": ["dispensing_record", "pharmacy_log"], "validates_input": true},
+      {"name": "dispense_drug", "reads": ["dispensing_record"], "writes": ["dispensing_record", "pharmacy_log"]},
+      {"name": "restock_inventory", "reads": ["supplier_delivery_note", "dispensing_record"], "writes": ["drug_stock", "pharmacy_log"], "validates_input": true}
+    ],
+    "ivps": [
+      {"name": "reconcile_dispensing", "checks": ["dispensing_record", "pharmacy_log"]},
+      {"name": "count_stock", "checks": ["drug_stock"]}
+    ],
+    "triples": [
+      {"user": "pharmacy_technician", "tp": "enter_prescription", "cdis": ["dispensing_record", "pharmacy_log"]},
+      {"user": "pharmacist", "tp": "dispense_drug", "cdis": ["dispensing_record", "pharmacy_log"]},
+      {"user": "pharmacy_manager", "tp": "restock_inventory", "cdis": ["drug_stock", "pharmacy_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "enter_prescription", "second_tp": "dispense_drug"}],
+    "audit_log": "pharmacy_log"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "insurance_claims",
+  "domain": "insurance",
+  "title": "Insurance claim handling",
+  "description": "An insurer maintains claim files, a payout ledger and a claims log. Claims handlers register new claims from customer claim forms after validating them. Claims assessors evaluate each claim using the claim file and a garage repair estimate, which must also be validated. The claims manager approves payouts into the payout ledger. The assessor of a claim must never approve its payout. A fraud auditor certifies the procedures and audits the files.",
+  "model": {
+    "users": ["claims_handler", "claims_assessor", "claims_manager", "fraud_auditor"],
+    "certifiers": ["fraud_auditor"],
+    "cdis": ["claim_file", "payout_ledger", "claims_log"],
+    "udis": ["claim_form", "garage_estimate"],
+    "tps": [
+      {"name": "register_claim", "reads": ["claim_form"], "writes": ["claim_file", "claims_log"], "validates_input": true},
+      {"name": "assess_claim", "reads": ["claim_file", "garage_estimate"], "writes": ["claim_file", "claims_log"], "validates_input": true},
+      {"name": "approve_payout", "reads": ["claim_file"], "writes": ["payout_ledger", "claims_log"]}
+    ],
+    "ivps": [
+      {"name": "audit_claim_files", "checks": ["claim_file", "claims_log"]},
+      {"name": "reconcile_payouts", "checks": ["payout_ledger"]}
+    ],
+    "triples": [
+      {"user": "claims_handler", "tp": "register_claim", "cdis": ["claim_file", "claims_log"]},
+      {"user": "claims_assessor", "tp": "assess_claim", "cdis": ["claim_file", "claims_log"]},
+      {"user": "claims_manager", "tp": "approve_payout", "cdis": ["payout_ledger", "claims_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "assess_claim", "second_tp": "approve_payout"}],
+    "audit_log": "claims_log"
+  }
+}

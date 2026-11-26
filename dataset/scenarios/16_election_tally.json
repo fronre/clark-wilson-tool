@@ -1,0 +1,28 @@
+{
+  "id": "election_tally",
+  "domain": "government",
+  "title": "Election vote tallying",
+  "description": "An electoral body keeps ballot counts, the official result and an election log. Polling officers enter the count of each polling station from the station report, which is validated against the number of registered voters. Returning officers perform recounts on the ballot counts. The electoral commissioner publishes the official result from the ballot counts. A polling officer who enters a count must never perform the recount. An election observer certifies the procedures and verifies the counts.",
+  "model": {
+    "users": ["polling_officer", "returning_officer", "electoral_commissioner", "election_observer"],
+    "certifiers": ["election_observer"],
+    "cdis": ["ballot_count", "official_result", "election_log"],
+    "udis": ["polling_station_report"],
+    "tps": [
+      {"name": "enter_station_count", "reads": ["polling_station_report"], "writes": ["ballot_count", "election_log"], "validates_input": true},
+      {"name": "recount_ballots", "reads": ["ballot_count"], "writes": ["ballot_count", "election_log"]},
+      {"name": "publish_result", "reads": ["ballot_count"], "writes": ["official_result", "election_log"]}
+    ],
+    "ivps": [
+      {"name": "verify_counts", "checks": ["ballot_count", "election_log"]},
+      {"name": "verify_result", "checks": ["official_result"]}
+    ],
+    "triples": [
+      {"user": "polling_officer", "tp": "enter_station_count", "cdis": ["ballot_count", "election_log"]},
+      {"user": "returning_officer", "tp": "recount_ballots", "cdis": ["ballot_count", "election_log"]},
+      {"user": "electoral_commissioner", "tp": "publish_result", "cdis": ["official_result", "election_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "enter_station_count", "second_tp": "recount_ballots"}],
+    "audit_log": "election_log"
+  }
+}

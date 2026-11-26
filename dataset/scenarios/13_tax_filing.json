@@ -1,0 +1,28 @@
+{
+  "id": "tax_filing",
+  "domain": "government",
+  "title": "Income tax filing",
+  "description": "A tax administration stores tax returns, tax assessments and a tax log. Citizens file returns through an online taxpayer portal, which validates each declaration before saving the return. Tax officers amend returns when errors are reported. Tax inspectors compute the final tax assessment from the return. An officer who amends a return must never assess it. A tax auditor certifies the procedures and audits returns and assessments.",
+  "model": {
+    "users": ["taxpayer_portal", "tax_officer", "tax_inspector", "tax_auditor"],
+    "certifiers": ["tax_auditor"],
+    "cdis": ["tax_return", "tax_assessment", "tax_log"],
+    "udis": ["online_declaration"],
+    "tps": [
+      {"name": "file_return", "reads": ["online_declaration"], "writes": ["tax_return", "tax_log"], "validates_input": true},
+      {"name": "amend_return", "reads": ["tax_return"], "writes": ["tax_return", "tax_log"]},
+      {"name": "assess_tax", "reads": ["tax_return"], "writes": ["tax_assessment", "tax_log"]}
+    ],
+    "ivps": [
+      {"name": "audit_returns", "checks": ["tax_return", "tax_log"]},
+      {"name": "audit_assessments", "checks": ["tax_assessment"]}
+    ],
+    "triples": [
+      {"user": "taxpayer_portal", "tp": "file_return", "cdis": ["tax_return", "tax_log"]},
+      {"user": "tax_officer", "tp": "amend_return", "cdis": ["tax_return", "tax_log"]},
+      {"user": "tax_inspector", "tp": "assess_tax", "cdis": ["tax_assessment", "tax_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "amend_return", "second_tp": "assess_tax"}],
+    "audit_log": "tax_log"
+  }
+}

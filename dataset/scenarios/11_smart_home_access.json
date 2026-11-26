@@ -1,0 +1,28 @@
+{
+  "id": "smart_home_access",
+  "domain": "iot_home",
+  "title": "Smart building door access",
+  "description": "A smart apartment building keeps an access list, the current door state and an access event log. An IoT door controller processes badge reads, validating them against the access list before unlocking doors. Residents can trigger an emergency lock-down that changes the door state. The property manager updates the access list. The door controller must never be able to modify the access list it enforces. A security certifier certifies the procedures and audits access events.",
+  "model": {
+    "users": ["door_controller", "resident", "property_manager", "security_certifier"],
+    "certifiers": ["security_certifier"],
+    "cdis": ["door_state", "access_list", "access_event_log"],
+    "udis": ["badge_read"],
+    "tps": [
+      {"name": "process_badge", "reads": ["badge_read", "access_list"], "writes": ["door_state", "access_event_log"], "validates_input": true},
+      {"name": "emergency_lock_down", "reads": ["door_state"], "writes": ["door_state", "access_event_log"]},
+      {"name": "update_access_list", "reads": ["access_list"], "writes": ["access_list", "access_event_log"]}
+    ],
+    "ivps": [
+      {"name": "check_door_events", "checks": ["door_state", "access_event_log"]},
+      {"name": "verify_access_list", "checks": ["access_list"]}
+    ],
+    "triples": [
+      {"user": "door_controller", "tp": "process_badge", "cdis": ["door_state", "access_event_log"]},
+      {"user": "resident", "tp": "emergency_lock_down", "cdis": ["door_state", "access_event_log"]},
+      {"user": "property_manager", "tp": "update_access_list", "cdis": ["access_list", "access_event_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "process_badge", "second_tp": "update_access_list"}],
+    "audit_log": "access_event_log"
+  }
+}

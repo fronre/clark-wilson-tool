@@ -1,0 +1,28 @@
+{
+  "id": "university_grades",
+  "domain": "education",
+  "title": "University grade management",
+  "description": "A university keeps a grade book, official transcripts and an academic log. Lecturers enter grades from scanned exam sheets, which are validated before entry. The exam secretary handles grade corrections in the grade book. The dean issues official transcripts from the grade book. A lecturer who enters grades may not also correct them. An academic auditor certifies the procedures and verifies the records.",
+  "model": {
+    "users": ["lecturer", "exam_secretary", "dean", "academic_auditor"],
+    "certifiers": ["academic_auditor"],
+    "cdis": ["grade_book", "transcript", "academic_log"],
+    "udis": ["exam_sheet"],
+    "tps": [
+      {"name": "enter_grades", "reads": ["exam_sheet"], "writes": ["grade_book", "academic_log"], "validates_input": true},
+      {"name": "correct_grade", "reads": ["grade_book"], "writes": ["grade_book", "academic_log"]},
+      {"name": "issue_transcript", "reads": ["grade_book"], "writes": ["transcript", "academic_log"]}
+    ],
+    "ivps": [
+      {"name": "audit_grade_book", "checks": ["grade_book", "academic_log"]},
+      {"name": "verify_transcripts", "checks": ["transcript"]}
+    ],
+    "triples": [
+      {"user": "lecturer", "tp": "enter_grades", "cdis": ["grade_book", "academic_log"]},
+      {"user": "exam_secretary", "tp": "correct_grade", "cdis": ["grade_book", "academic_log"]},
+      {"user": "dean", "tp": "issue_transcript", "cdis": ["transcript", "academic_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "enter_grades", "second_tp": "correct_grade"}],
+    "audit_log": "academic_log"
+  }
+}

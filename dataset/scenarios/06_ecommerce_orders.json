@@ -1,0 +1,28 @@
+{
+  "id": "ecommerce_orders",
+  "domain": "retail",
+  "title": "Online shop order processing",
+  "description": "An online shop stores an order book, a shipment register and an order log. Sales agents accept orders submitted through the web checkout form, validating every field. The store manager cancels orders when needed, and warehouse operators ship orders, recording them in the shipment register. The agent who accepts an order must not be able to cancel it. A security auditor certifies the procedures and reviews the order book.",
+  "model": {
+    "users": ["sales_agent", "store_manager", "warehouse_operator", "security_auditor"],
+    "certifiers": ["security_auditor"],
+    "cdis": ["order_book", "shipment_register", "order_log"],
+    "udis": ["web_checkout_form"],
+    "tps": [
+      {"name": "accept_order", "reads": ["web_checkout_form"], "writes": ["order_book", "order_log"], "validates_input": true},
+      {"name": "cancel_order", "reads": ["order_book"], "writes": ["order_book", "order_log"]},
+      {"name": "ship_order", "reads": ["order_book"], "writes": ["shipment_register", "order_log"]}
+    ],
+    "ivps": [
+      {"name": "reconcile_orders", "checks": ["order_book", "order_log"]},
+      {"name": "audit_shipments", "checks": ["shipment_register"]}
+    ],
+    "triples": [
+      {"user": "sales_agent", "tp": "accept_order", "cdis": ["order_book", "order_log"]},
+      {"user": "store_manager", "tp": "cancel_order", "cdis": ["order_book", "order_log"]},
+      {"user": "warehouse_operator", "tp": "ship_order", "cdis": ["shipment_register", "order_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "accept_order", "second_tp": "cancel_order"}],
+    "audit_log": "order_log"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "land_registry",
+  "domain": "government",
+  "title": "Land registry",
+  "description": "A land registry keeps title deeds, a cadastral map and a registry log. Registry clerks register property transfers from submitted sale deeds, after validating them. Legal reviewers review each transfer and update the title deed. The chief registrar updates the cadastral map from title deeds and validated survey reports. The clerk who registers a transfer must never review it. A land auditor certifies the procedures and verifies deeds and maps.",
+  "model": {
+    "users": ["registry_clerk", "legal_reviewer", "chief_registrar", "land_auditor"],
+    "certifiers": ["land_auditor"],
+    "cdis": ["title_deed", "cadastral_map", "registry_log"],
+    "udis": ["sale_deed_submission", "survey_report"],
+    "tps": [
+      {"name": "register_transfer", "reads": ["sale_deed_submission"], "writes": ["title_deed", "registry_log"], "validates_input": true},
+      {"name": "review_transfer", "reads": ["title_deed"], "writes": ["title_deed", "registry_log"]},
+      {"name": "update_cadastre", "reads": ["title_deed", "survey_report"], "writes": ["cadastral_map", "registry_log"], "validates_input": true}
+    ],
+    "ivps": [
+      {"name": "verify_deeds", "checks": ["title_deed", "registry_log"]},
+      {"name": "verify_cadastre", "checks": ["cadastral_map"]}
+    ],
+    "triples": [
+      {"user": "registry_clerk", "tp": "register_transfer", "cdis": ["title_deed", "registry_log"]},
+      {"user": "legal_reviewer", "tp": "review_transfer", "cdis": ["title_deed", "registry_log"]},
+      {"user": "chief_registrar", "tp": "update_cadastre", "cdis": ["cadastral_map", "registry_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "register_transfer", "second_tp": "review_transfer"}],
+    "audit_log": "registry_log"
+  }
+}

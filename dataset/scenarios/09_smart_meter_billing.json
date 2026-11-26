@@ -1,0 +1,28 @@
+{
+  "id": "smart_meter_billing",
+  "domain": "iot_energy",
+  "title": "Smart meter energy billing",
+  "description": "An electricity provider collects telemetry from IoT smart meters into consumption records, issues customer invoices and keeps a metering log. A metering gateway service ingests raw meter telemetry and must validate each reading before storing it. Billing clerks correct erroneous consumption records. The billing supervisor issues invoices from the consumption records. The clerk who corrects readings must not issue invoices. An energy regulator certifies the procedures and verifies the records.",
+  "model": {
+    "users": ["metering_gateway", "billing_clerk", "billing_supervisor", "energy_regulator"],
+    "certifiers": ["energy_regulator"],
+    "cdis": ["consumption_record", "customer_invoice", "metering_log"],
+    "udis": ["meter_telemetry"],
+    "tps": [
+      {"name": "ingest_meter_reading", "reads": ["meter_telemetry"], "writes": ["consumption_record", "metering_log"], "validates_input": true},
+      {"name": "correct_reading", "reads": ["consumption_record"], "writes": ["consumption_record", "metering_log"]},
+      {"name": "issue_invoice", "reads": ["consumption_record"], "writes": ["customer_invoice", "metering_log"]}
+    ],
+    "ivps": [
+      {"name": "validate_consumption", "checks": ["consumption_record", "metering_log"]},
+      {"name": "audit_invoices", "checks": ["customer_invoice"]}
+    ],
+    "triples": [
+      {"user": "metering_gateway", "tp": "ingest_meter_reading", "cdis": ["consumption_record", "metering_log"]},
+      {"user": "billing_clerk", "tp": "correct_reading", "cdis": ["consumption_record", "metering_log"]},
+      {"user": "billing_supervisor", "tp": "issue_invoice", "cdis": ["customer_invoice", "metering_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "correct_reading", "second_tp": "issue_invoice"}],
+    "audit_log": "metering_log"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "public_procurement",
+  "domain": "public_procurement",
+  "title": "Public procurement",
+  "description": "A public agency manages purchase requests, a contract register and a procurement log. Buyers register supplier quotes against purchase requests after validating them. The procurement director approves purchase requests and awards contracts into the contract register. Requesters can only view their purchase requests. The buyer who registers quotes must not approve the request. An internal controller certifies the procedures and audits contracts.",
+  "model": {
+    "users": ["requester", "buyer", "procurement_director", "internal_controller"],
+    "certifiers": ["internal_controller"],
+    "cdis": ["purchase_request", "contract_register", "procurement_log"],
+    "udis": ["supplier_quote"],
+    "tps": [
+      {"name": "register_quote", "reads": ["supplier_quote"], "writes": ["purchase_request", "procurement_log"], "validates_input": true},
+      {"name": "approve_request", "reads": ["purchase_request"], "writes": ["purchase_request", "procurement_log"]},
+      {"name": "award_contract", "reads": ["purchase_request"], "writes": ["contract_register", "procurement_log"]},
+      {"name": "view_request", "reads": ["purchase_request"]}
+    ],
+    "ivps": [
+      {"name": "audit_requests", "checks": ["purchase_request", "procurement_log"]},
+      {"name": "audit_contracts", "checks": ["contract_register"]}
+    ],
+    "triples": [
+      {"user": "buyer", "tp": "register_quote", "cdis": ["purchase_request", "procurement_log"]},
+      {"user": "procurement_director", "tp": "approve_request", "cdis": ["purchase_request", "procurement_log"]},
+      {"user": "procurement_director", "tp": "award_contract", "cdis": ["contract_register", "procurement_log"]},
+      {"user": "requester", "tp": "view_request", "cdis": ["purchase_request"]}
+    ],
+    "separation_of_duties": [{"first_tp": "register_quote", "second_tp": "approve_request"}],
+    "audit_log": "procurement_log"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "industrial_scada",
+  "domain": "iot_industrial",
+  "title": "Industrial SCADA control",
+  "description": "A factory SCADA system keeps the current process state, the setpoint configuration and a SCADA event log. A sensor gateway records data from the industrial sensor stream, validating ranges and signatures. Plant operators acknowledge alarms, updating the process state. Plant engineers change setpoints based on the process state. An operator who acknowledges alarms must not change setpoints. A safety auditor certifies the procedures and checks the configuration.",
+  "model": {
+    "users": ["sensor_gateway", "plant_operator", "plant_engineer", "safety_auditor"],
+    "certifiers": ["safety_auditor"],
+    "cdis": ["process_state", "setpoint_config", "scada_event_log"],
+    "udis": ["sensor_stream"],
+    "tps": [
+      {"name": "record_sensor_data", "reads": ["sensor_stream"], "writes": ["process_state", "scada_event_log"], "validates_input": true},
+      {"name": "acknowledge_alarm", "reads": ["process_state"], "writes": ["process_state", "scada_event_log"]},
+      {"name": "change_setpoint", "reads": ["process_state"], "writes": ["setpoint_config", "scada_event_log"]}
+    ],
+    "ivps": [
+      {"name": "check_process_consistency", "checks": ["process_state", "scada_event_log"]},
+      {"name": "verify_setpoint_limits", "checks": ["setpoint_config"]}
+    ],
+    "triples": [
+      {"user": "sensor_gateway", "tp": "record_sensor_data", "cdis": ["process_state", "scada_event_log"]},
+      {"user": "plant_operator", "tp": "acknowledge_alarm", "cdis": ["process_state", "scada_event_log"]},
+      {"user": "plant_engineer", "tp": "change_setpoint", "cdis": ["setpoint_config", "scada_event_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "acknowledge_alarm", "second_tp": "change_setpoint"}],
+    "audit_log": "scada_event_log"
+  }
+}

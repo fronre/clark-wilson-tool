@@ -1,0 +1,28 @@
+{
+  "id": "bank_branch",
+  "domain": "finance",
+  "title": "Retail bank branch",
+  "description": "A bank branch keeps customer account balances, a loan book and a transaction journal. Tellers post deposits from paper deposit slips, which must be validated first. Supervisors approve withdrawals and the branch manager grants loans. Every operation is recorded in the transaction journal. The teller who posts a deposit must never be the person who approves a withdrawal. An internal auditor certifies the procedures and reconciles accounts but never handles money.",
+  "model": {
+    "users": ["teller", "supervisor", "branch_manager", "internal_auditor"],
+    "certifiers": ["internal_auditor"],
+    "cdis": ["account_balance", "loan_book", "transaction_journal"],
+    "udis": ["deposit_slip"],
+    "tps": [
+      {"name": "post_deposit", "reads": ["deposit_slip"], "writes": ["account_balance", "transaction_journal"], "validates_input": true},
+      {"name": "approve_withdrawal", "reads": ["account_balance"], "writes": ["account_balance", "transaction_journal"]},
+      {"name": "grant_loan", "reads": ["account_balance"], "writes": ["loan_book", "transaction_journal"]}
+    ],
+    "ivps": [
+      {"name": "reconcile_accounts", "checks": ["account_balance", "transaction_journal"]},
+      {"name": "review_loan_book", "checks": ["loan_book"]}
+    ],
+    "triples": [
+      {"user": "teller", "tp": "post_deposit", "cdis": ["account_balance", "transaction_journal"]},
+      {"user": "supervisor", "tp": "approve_withdrawal", "cdis": ["account_balance", "transaction_journal"]},
+      {"user": "branch_manager", "tp": "grant_loan", "cdis": ["loan_book", "transaction_journal"]}
+    ],
+    "separation_of_duties": [{"first_tp": "post_deposit", "second_tp": "approve_withdrawal"}],
+    "audit_log": "transaction_journal"
+  }
+}

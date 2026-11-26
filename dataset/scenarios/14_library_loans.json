@@ -1,0 +1,28 @@
+{
+  "id": "library_loans",
+  "domain": "education",
+  "title": "University library loans",
+  "description": "A university library keeps a loan register, a fine ledger and a circulation log. The circulation desk checks out books by scanning member cards, which are validated before the loan is recorded. Librarians process book returns in the loan register. The library director charges late fees into the fine ledger. The librarian who processes a return must not charge the late fee. A library auditor certifies the procedures and reviews the registers.",
+  "model": {
+    "users": ["circulation_desk", "librarian", "library_director", "library_auditor"],
+    "certifiers": ["library_auditor"],
+    "cdis": ["loan_register", "fine_ledger", "circulation_log"],
+    "udis": ["member_card_scan"],
+    "tps": [
+      {"name": "checkout_book", "reads": ["member_card_scan"], "writes": ["loan_register", "circulation_log"], "validates_input": true},
+      {"name": "return_book", "reads": ["loan_register"], "writes": ["loan_register", "circulation_log"]},
+      {"name": "charge_late_fee", "reads": ["loan_register"], "writes": ["fine_ledger", "circulation_log"]}
+    ],
+    "ivps": [
+      {"name": "audit_loans", "checks": ["loan_register", "circulation_log"]},
+      {"name": "reconcile_fines", "checks": ["fine_ledger"]}
+    ],
+    "triples": [
+      {"user": "circulation_desk", "tp": "checkout_book", "cdis": ["loan_register", "circulation_log"]},
+      {"user": "librarian", "tp": "return_book", "cdis": ["loan_register", "circulation_log"]},
+      {"user": "library_director", "tp": "charge_late_fee", "cdis": ["fine_ledger", "circulation_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "return_book", "second_tp": "charge_late_fee"}],
+    "audit_log": "circulation_log"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "cold_chain",
+  "domain": "iot_logistics",
+  "title": "Pharmaceutical cold chain monitoring",
+  "description": "A pharmaceutical distributor monitors shipments with IoT temperature loggers. It keeps the shipment condition, a batch release register and a cold chain log. The temperature logger records readings into the shipment condition after validating their signatures. Shipment coordinators flag temperature excursions. The quality manager releases batches based on the shipment condition. A coordinator who flags excursions must not release batches. A GDP auditor certifies the procedures and verifies the records.",
+  "model": {
+    "users": ["temperature_logger", "shipment_coordinator", "quality_manager", "gdp_auditor"],
+    "certifiers": ["gdp_auditor"],
+    "cdis": ["shipment_condition", "batch_release_register", "cold_chain_log"],
+    "udis": ["temperature_reading"],
+    "tps": [
+      {"name": "record_temperature", "reads": ["temperature_reading"], "writes": ["shipment_condition", "cold_chain_log"], "validates_input": true},
+      {"name": "flag_excursion", "reads": ["shipment_condition"], "writes": ["shipment_condition", "cold_chain_log"]},
+      {"name": "release_batch", "reads": ["shipment_condition"], "writes": ["batch_release_register", "cold_chain_log"]}
+    ],
+    "ivps": [
+      {"name": "verify_temperature_history", "checks": ["shipment_condition", "cold_chain_log"]},
+      {"name": "review_releases", "checks": ["batch_release_register"]}
+    ],
+    "triples": [
+      {"user": "temperature_logger", "tp": "record_temperature", "cdis": ["shipment_condition", "cold_chain_log"]},
+      {"user": "shipment_coordinator", "tp": "flag_excursion", "cdis": ["shipment_condition", "cold_chain_log"]},
+      {"user": "quality_manager", "tp": "release_batch", "cdis": ["batch_release_register", "cold_chain_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "flag_excursion", "second_tp": "release_batch"}],
+    "audit_log": "cold_chain_log"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "hospital_ehr",
+  "domain": "healthcare",
+  "title": "Hospital electronic health records",
+  "description": "A hospital maintains electronic patient records, medication plans and a clinical audit trail. Reception clerks register patients from admission forms after validating them. Physicians record diagnoses in the patient record, and the head nurse approves medication plans based on that record. The physician who records a diagnosis must not be the one who approves the medication plan. A compliance officer certifies the procedures and audits records without treating patients.",
+  "model": {
+    "users": ["reception_clerk", "physician", "head_nurse", "compliance_officer"],
+    "certifiers": ["compliance_officer"],
+    "cdis": ["patient_record", "medication_plan", "clinical_audit_trail"],
+    "udis": ["admission_form"],
+    "tps": [
+      {"name": "register_patient", "reads": ["admission_form"], "writes": ["patient_record", "clinical_audit_trail"], "validates_input": true},
+      {"name": "record_diagnosis", "reads": ["patient_record"], "writes": ["patient_record", "clinical_audit_trail"]},
+      {"name": "approve_medication_plan", "reads": ["patient_record"], "writes": ["medication_plan", "clinical_audit_trail"]}
+    ],
+    "ivps": [
+      {"name": "audit_patient_records", "checks": ["patient_record", "clinical_audit_trail"]},
+      {"name": "check_medication_plans", "checks": ["medication_plan"]}
+    ],
+    "triples": [
+      {"user": "reception_clerk", "tp": "register_patient", "cdis": ["patient_record", "clinical_audit_trail"]},
+      {"user": "physician", "tp": "record_diagnosis", "cdis": ["patient_record", "clinical_audit_trail"]},
+      {"user": "head_nurse", "tp": "approve_medication_plan", "cdis": ["medication_plan", "clinical_audit_trail"]}
+    ],
+    "separation_of_duties": [{"first_tp": "record_diagnosis", "second_tp": "approve_medication_plan"}],
+    "audit_log": "clinical_audit_trail"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "airline_booking",
+  "domain": "travel",
+  "title": "Airline reservations",
+  "description": "An airline keeps passenger reservations, a fare ledger and a booking log. Booking agents create reservations from passenger forms, validating identity and payment details. Check-in agents check passengers in, updating the reservation. The revenue manager applies refunds to the fare ledger. A booking agent who creates a reservation must never be able to refund it. An aviation auditor certifies the procedures and reconciles fares.",
+  "model": {
+    "users": ["booking_agent", "check_in_agent", "revenue_manager", "aviation_auditor"],
+    "certifiers": ["aviation_auditor"],
+    "cdis": ["reservation", "fare_ledger", "booking_log"],
+    "udis": ["passenger_form"],
+    "tps": [
+      {"name": "create_reservation", "reads": ["passenger_form"], "writes": ["reservation", "booking_log"], "validates_input": true},
+      {"name": "check_in_passenger", "reads": ["reservation"], "writes": ["reservation", "booking_log"]},
+      {"name": "apply_refund", "reads": ["reservation"], "writes": ["fare_ledger", "booking_log"]}
+    ],
+    "ivps": [
+      {"name": "audit_reservations", "checks": ["reservation", "booking_log"]},
+      {"name": "reconcile_fares", "checks": ["fare_ledger"]}
+    ],
+    "triples": [
+      {"user": "booking_agent", "tp": "create_reservation", "cdis": ["reservation", "booking_log"]},
+      {"user": "check_in_agent", "tp": "check_in_passenger", "cdis": ["reservation", "booking_log"]},
+      {"user": "revenue_manager", "tp": "apply_refund", "cdis": ["fare_ledger", "booking_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "create_reservation", "second_tp": "apply_refund"}],
+    "audit_log": "booking_log"
+  }
+}

@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Clark–Wilson Modeling Tool — الدليل الشامل</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root {
+    --ink: #1d2433; --muted: #5b6475; --line: #d9dde5; --soft: #f4f6f9;
+    --accent: #2b59c3; --accent-soft: #e8eefb; --ok: #1f7a3f; --ok-soft: #e5f4ea;
+    --ko: #b42318; --ko-soft: #fdecea; --warn: #9a5b00; --warn-soft: #fdf3e2;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; color: var(--ink); background: #fff;
+         font: 10.6pt/1.75 "Segoe UI", Tahoma, Arial, sans-serif; }
+  h1, h2, h3, h4 { line-height: 1.35; color: #121826; }
+  h1 { font-size: 21pt; margin: 0 0 6mm; padding-bottom: 3mm; border-bottom: 3px solid var(--accent);
+       break-before: page; }
+  h1 .num { color: var(--accent); }
+  h2 { font-size: 14.5pt; margin: 7mm 0 2.5mm; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 5mm 0 2mm; color: var(--accent); break-after: avoid; }
+  h4 { font-size: 11pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; text-align: justify; }
+  ul, ol { margin: 0 0 3mm; padding-inline-start: 7mm; }
+  li { margin-bottom: 1.2mm; }
+  .en { direction: ltr; unicode-bidi: isolate; font-family: "Segoe UI", Arial, sans-serif; }
+  .nm { direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+  code, .mono { font-family: Consolas, "Cascadia Mono", monospace; font-size: 9.2pt;
+                direction: ltr; unicode-bidi: isolate; background: var(--soft);
+                padding: 0 3px; border-radius: 3px; }
+  pre { direction: ltr; text-align: left; background: #0f1724; color: #e6edf6;
+        font: 8.7pt/1.55 Consolas, "Cascadia Mono", monospace; padding: 3.5mm 4mm;
+        border-radius: 6px; white-space: pre-wrap; word-break: break-word; margin: 0 0 3.5mm;
+        break-inside: avoid; }
+  pre .c { color: #8fa3bd; }
+  pre .k { color: #9fd0ff; }
+  pre .s { color: #b7e3a1; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 4mm; font-size: 9.6pt;
+          break-inside: auto; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; vertical-align: top; text-align: right; }
+  th { background: var(--accent-soft); color: #18306b; font-weight: 700; }
+  tr { break-inside: avoid; }
+  td.ltr, th.ltr { direction: ltr; text-align: left; }
+  .box { border: 1px solid var(--line); border-radius: 8px; padding: 3.5mm 4.5mm; margin: 0 0 4mm;
+         break-inside: avoid; background: #fff; }
+  .box > :last-child { margin-bottom: 0; }
+  .box h4 { margin-top: 0; }
+  .note { background: var(--accent-soft); border-color: #c4d3f4; }
+  .ok { background: var(--ok-soft); border-color: #bfe3cb; }
+  .warn { background: var(--warn-soft); border-color: #f0d6a8; }
+  .ko { background: var(--ko-soft); border-color: #f3c4bf; }
+  .label { display: inline-block; font-size: 8.6pt; font-weight: 700; padding: 0 2.2mm;
+           border-radius: 99px; background: var(--accent); color: #fff; margin-inline-end: 1.5mm; }
+  .label.ok { background: var(--ok); } .label.ko { background: var(--ko); } .label.warn { background: var(--warn); }
+  figure { margin: 2mm 0 5mm; break-inside: avoid; text-align: center; }
+  figure svg { max-width: 100%; height: auto; direction: ltr; }
+  figcaption { font-size: 9pt; color: var(--muted); margin-top: 1.5mm; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+  .muted { color: var(--muted); }
+  .small { font-size: 9.2pt; }
+  .keep { break-inside: avoid; }
+  .pb { break-before: page; }
+
+  /* cover */
+  .cover { height: 262mm; display: flex; flex-direction: column; justify-content: space-between;
+           padding: 14mm 6mm 6mm; }
+  .cover .kicker { color: var(--accent); font-weight: 700; letter-spacing: .5px; font-size: 11pt; }
+  .cover h1.title { border: 0; font-size: 30pt; margin: 4mm 0 3mm; break-before: avoid; line-height: 1.25; }
+  .cover .sub { font-size: 14pt; color: var(--muted); margin: 0; }
+  .cover .en-title { direction: ltr; text-align: left; font-size: 13pt; color: #33415c; margin-top: 8mm;
+                     border-left: 4px solid var(--accent); padding: 2mm 4mm; }
+  .cover .meta td { border: 0; padding: 1mm 0; font-size: 11pt; }
+  .cover .meta td:first-child { color: var(--muted); width: 38mm; }
+  .cover .band { height: 6mm; background: linear-gradient(90deg, var(--accent), #6c8fe0, #9fb6ec); border-radius: 3px; }
+
+  /* toc */
+  .toc ol { list-style: none; padding: 0; margin: 0; }
+  .toc li { display: flex; gap: 3mm; padding: 1mm 0; border-bottom: 1px dotted var(--line); margin: 0; }
+  .toc .n { color: var(--accent); font-weight: 700; min-width: 9mm; }
+  .toc .part { font-weight: 700; background: var(--soft); padding: 1.6mm 2mm; margin-top: 2.5mm; border: 0; }
+</style>
+</head>
+<body>
+
+<!-- ============================== COVER ============================== -->
+<section class="cover">
+  <div>
+    <div class="band"></div>
+    <p class="kicker" style="margin-top:8mm">مشروع تخرج · IoT &amp; Cybersecurity · الموضوع رقم 05</p>
+    <h1 class="title">الدليل الشامل لمشروع<br>أداة نمذجة الأمن الذكية<br>وفق نموذج <span class="nm">Clark–Wilson</span></h1>
+    <p class="sub">من الصفر إلى النهاية: النظرية، المعمارية، الذكاء الاصطناعي، التدريب، التقييم، والمذكرة</p>
+    <div class="en-title">Development of an Intelligent Interactive Tool for Clark–Wilson Security Modeling</div>
+  </div>
+  <table class="meta" style="width:auto">
+    <tr><td>المؤطر</td><td>Mohammed Mounir BOUHAMED</td></tr>
+    <tr><td>الطالب</td><td>Abdennacer Khelaifa وزميله</td></tr>
+    <tr><td>التخصص</td><td>IoT &amp; Cybersecurity</td></tr>
+    <tr><td>مجلد الكود</td><td><span class="mono">D:\clark-wilson-tool</span></td></tr>
+    <tr><td>تاريخ الوثيقة</td><td>22 نوفمبر 2026 — بعد إنجاز المراحل 1 و2 و3</td></tr>
+  </table>
+  <div class="box note small">
+    <strong>كيف تقرأ هذا الدليل؟</strong> الجزء الأول يشرح الفكرة ونموذج Clark–Wilson دون أي كود.
+    الجزء الثاني يشرح كيف بُني النظام (Backend، Frontend، المعمارية، الأنماط). الجزء الثالث يشرح الذكاء الاصطناعي
+    والـ Dataset وكيف ندرّب الـ LLM. الجزء الرابع خطة العمل المتبقية، وتقسيم المهام بينكما، والمذكرة، والمناقشة.
+  </div>
+</section>
+
+<!-- ============================== TOC ============================== -->
+<section class="toc">
+  <h1>الفهرس</h1>
+  <ol>
+    <li class="part">الجزء الأول — فهم المشروع والنظرية</li>
+    <li><span class="n">1</span>المشروع في صفحة واحدة: ماذا نبني؟ ولماذا؟</li>
+    <li><span class="n">2</span>هل هي منصة محاكاة (Simulation)؟ أم ماذا بالضبط؟</li>
+    <li><span class="n">3</span>نموذج Clark–Wilson من الصفر</li>
+    <li><span class="n">4</span>القواعد التسع C1–C5 وE1–E4 بالتفصيل مع أمثلة</li>
+    <li><span class="n">5</span>مثال كامل خطوة بخطوة: نظام بنكي</li>
+    <li class="part">الجزء الثاني — كيف بُني النظام</li>
+    <li><span class="n">6</span>المعمارية العامة وتدفق البيانات</li>
+    <li><span class="n">7</span>Clean Architecture وSOLID وأنماط التصميم</li>
+    <li><span class="n">8</span>الـ Backend (FastAPI) بالتفصيل</li>
+    <li><span class="n">9</span>الـ Frontend (React + TypeScript) بالتفصيل</li>
+    <li><span class="n">10</span>البروتوكولات والصيغ المستعملة</li>
+    <li><span class="n">11</span>استراتيجية الاختبارات (Testing)</li>
+    <li class="part">الجزء الثالث — الذكاء الاصطناعي</li>
+    <li><span class="n">12</span>خط المعالجة Neuro-Symbolic: النص ← النموذج ← التحقق ← الإصلاح</li>
+    <li><span class="n">13</span>الـ Dataset: كيف بنينا 260 مثالاً مصنّفاً</li>
+    <li><span class="n">14</span>كيف ندرّب الـ LLM: ثلاث طرق خطوة بخطوة</li>
+    <li><span class="n">15</span>التقييم: المقاييس والتجارب</li>
+    <li class="part">الجزء الرابع — المخططات، الخطة، المذكرة</li>
+    <li><span class="n">16</span>كيف ننشئ المخططات (UML + رسم النموذج في التطبيق)</li>
+    <li><span class="n">17</span>أين وصلنا؟ وما المتبقي؟ وتقسيم العمل بينكما</li>
+    <li><span class="n">18</span>تشغيل المشروع على جهازكما</li>
+    <li><span class="n">19</span>هيكل المذكرة المقترح</li>
+    <li><span class="n">20</span>أسئلة متوقعة في المناقشة وأجوبتها</li>
+    <li><span class="n">21</span>قاموس المصطلحات</li>
+  </ol>
+</section>
+
+<!-- ============================== PART 1 ============================== -->
+<h1><span class="num">1.</span> المشروع في صفحة واحدة</h1>
+
+<h2>المشكلة</h2>
+<p>في أي نظام معلومات حساس (بنك، مستشفى، نظام IoT صناعي...) أخطر ما يمكن أن يحدث ليس فقط سرقة البيانات، بل
+<strong>تلاعب</strong> بها: موظف يعدّل رصيداً، حساس مخترق يرسل قراءات خاطئة، شخص واحد يقدّم طلب دفع ويوافق عليه بنفسه.
+هذه مشكلة <strong>سلامة البيانات (Integrity)</strong>. نموذج Clark–Wilson وُضع تحديداً لحلّها.</p>
+<p>المشكلة العملية: تصميم نظام يحترم Clark–Wilson عمل يدوي معقّد، والأخطاء فيه صامتة؛ قد يبدو التصميم سليماً
+وفيه ثغرة (مثلاً: لا أحد يراجع جدولاً معيناً، أو المدقق نفسه يملك صلاحية التنفيذ).</p>
+
+<h2>الحل الذي نبنيه</h2>
+<p>أداة <strong>تفاعلية ذكية</strong> تسمح لأي شخص بأن:</p>
+<ol>
+  <li><strong>يصف نظامه بلغة طبيعية</strong> ("في عيادتنا، موظف الاستقبال يسجل المرضى من استمارات ورقية...").</li>
+  <li>يقوم <strong>LLM</strong> بتحويل الوصف إلى <strong>نموذج Clark–Wilson منظّم</strong> (JSON).</li>
+  <li>يقوم <strong>محرك قواعد حتمي</strong> (كود Python) بفحص النموذج ضد قواعد Clark–Wilson واكتشاف كل مخالفة.</li>
+  <li>يقوم الـ LLM <strong>بشرح</strong> كل مخالفة بلغة بسيطة و<strong>اقتراح إصلاح</strong>، ثم يُعاد الفحص تلقائياً حتى يصبح النموذج سليماً.</li>
+  <li>يستطيع المستخدم أيضاً تعديل النموذج يدوياً والتحقق منه مباشرة.</li>
+</ol>
+
+<div class="box ok">
+  <h4>الفكرة المحورية التي يجب أن تحفظاها للمناقشة</h4>
+  <p><strong>الـ LLM لا يحكم أبداً على الأمان؛ المحقق الحتمي هو الحَكَم.</strong>
+  الـ LLM يقوم بما يجيده (فهم اللغة، الترجمة إلى بنية، الشرح، الاقتراح)، والكود الحتمي يقوم بما يجب أن يكون دقيقاً 100% (التحقق).
+  هذا النهج يسمى <strong class="en">Neuro-Symbolic AI</strong> وهو المساهمة العلمية الأساسية للمشروع.</p>
+</div>
+
+<h2>ما الذي يجعل المشروع "ذكياً" و"تفاعلياً"؟</h2>
+<table>
+  <tr><th style="width:28%">الخاصية</th><th>كيف تتحقق في المشروع</th></tr>
+  <tr><td>تفاعلي</td><td>واجهة ويب: محرر النموذج، زر Verify، تقرير فوري بالمخالفات، لوحة "صِف نظامك"، فتح النموذج المستخرج أو المُصلَح في المحرر.</td></tr>
+  <tr><td>ذكي</td><td>استخراج النموذج من النص، شرح المخالفات، الإصلاح الذاتي التكراري، اختيار أمثلة مشابهة تلقائياً (RAG)، إمكانية نموذج محلي مدرّب (LoRA).</td></tr>
+  <tr><td>موثوق</td><td>القرار النهائي بيد محقق حتمي مُختبَر بأكثر من 460 اختباراً وتغطية 100%.</td></tr>
+  <tr><td>مرتبط بـ IoT</td><td>5 سيناريوهات IoT في الـ Dataset (عدادات ذكية، SCADA، أبواب ذكية، سلسلة تبريد...) حيث الحساسات والبوابات تعامل كـ "مستخدمين" والقراءات كـ UDI.</td></tr>
+</table>
+
+<!-- ============================== 2 ============================== -->
+<h1><span class="num">2.</span> هل هي منصة محاكاة؟ أم ماذا بالضبط؟</h1>
+<p>سؤال مهم جداً لأن اللجنة قد تطرحه. الجواب الدقيق:</p>
+<div class="box note">
+  <p><strong>المشروع في جوهره أداة نمذجة وتحقق (Modeling &amp; Verification Tool)، وليس منصة محاكاة.</strong>
+  نحن نحلّل <em>تصميم</em> النظام (من يحق له فعل ماذا، على أي بيانات، ومن يراجع) <em>قبل</em> تشغيله، ونكتشف الثغرات في التصميم.
+  هذا يسمى <strong class="en">Static Policy Verification</strong> أو <strong class="en">Design-time analysis</strong>.</p>
+</div>
+
+<h2>الفرق بين الثلاثة</h2>
+<table>
+  <tr><th style="width:20%">النوع</th><th>ماذا يفعل</th><th style="width:30%">هل هو مشروعنا؟</th></tr>
+  <tr><td>أداة نمذجة وتحقق</td><td>تصف النظام كنموذج مجرد، ثم تتحقق رياضياً/برمجياً أن النموذج يحترم القواعد.</td><td><span class="label ok">نعم — الجوهر</span></td></tr>
+  <tr><td>محاكاة (Simulation)</td><td>تنفيذ سيناريوهات افتراضية خطوة بخطوة: "الموظف X يحاول تشغيل العملية Y على البيانات Z" فيرى هل يُسمح أو يُرفض، ويُسجَّل في السجل.</td><td><span class="label warn">إضافة مقترحة</span> (وضع محاكاة اختياري — انظر الفصل 17)</td></tr>
+  <tr><td>نظام تنفيذ حقيقي</td><td>نظام فعلي في الإنتاج يطبّق القواعد على مستخدمين حقيقيين (مثل نظام بنك).</td><td><span class="label ko">لا</span> — ليس هدف المشروع</td></tr>
+</table>
+
+<h2>لماذا نقترح إضافة "وضع محاكاة" صغير؟</h2>
+<p>قواعد التنفيذ E1–E4 (انظر الفصل 4) تتعلق بما يحدث <em>أثناء التشغيل</em>: المصادقة، منع الوصول غير المصرح، التسجيل.
+التحقق الساكن يتأكد أن التصميم صحيح، أما المحاكاة فتُظهر هذه القواعد <em>تعمل</em> أمام اللجنة. مثال عرض ممتاز في المناقشة:</p>
+<pre><span class="c"># Simulation scenario (planned feature)</span>
+step 1: clerk   runs post_deposit      on account_balance  → <span class="s">ALLOWED</span>  (triple exists)   → logged
+step 2: clerk   runs approve_withdrawal on account_balance → <span class="k">DENIED</span>   (no triple, C3/E2)
+step 3: auditor runs post_deposit      on account_balance  → <span class="k">DENIED</span>   (certifier, E4)
+step 4: run IVP reconcile_accounts                         → <span class="s">VALID</span>    (C1)</pre>
+<p>هذه الإضافة صغيرة نسبياً (أسبوع إلى أسبوعين) لأنها تعيد استعمال نفس النموذج ونفس الـ Domain.</p>
+
+<!-- ============================== 3 ============================== -->
+<h1><span class="num">3.</span> نموذج <span class="nm">Clark–Wilson</span> من الصفر</h1>
+
+<h2>القصة: من أين جاء؟</h2>
+<p>في 1987 نشر David D. Clark وDavid R. Wilson ورقة بعنوان
+<span class="en">“A Comparison of Commercial and Military Computer Security Policies”</span> في مؤتمر IEEE Symposium on Security and Privacy.
+لاحظا أن النماذج الأمنية المعروفة آنذاك (مثل Bell–LaPadula) صُمّمت للجيش حيث الهمّ الأساسي هو <strong>السرية</strong> (من يقرأ ماذا)،
+بينما الشركات همّها الأساسي <strong>سلامة البيانات</strong>: ألّا تُعدَّل الحسابات بشكل خاطئ أو احتيالي. فاقترحا نموذجاً مبنياً على ممارسات المحاسبة الحقيقية.</p>
+
+<h2>مقارنة سريعة مع النماذج الأخرى</h2>
+<table>
+  <tr><th>النموذج</th><th>الهدف</th><th>الفكرة الأساسية</th></tr>
+  <tr><td class="en">Bell–LaPadula (1973)</td><td>السرية</td><td>"لا قراءة للأعلى، لا كتابة للأسفل" حسب مستويات التصنيف.</td></tr>
+  <tr><td class="en">Biba (1977)</td><td>السلامة</td><td>عكس BLP: "لا قراءة للأسفل، لا كتابة للأعلى" حسب مستويات الثقة. نظري وصارم.</td></tr>
+  <tr><td class="en"><strong>Clark–Wilson (1987)</strong></td><td><strong>السلامة</strong></td><td>البيانات المهمة لا تُعدَّل إلا عبر <strong>إجراءات مُصادَق عليها</strong>، من <strong>مستخدمين مصرّح لهم</strong>، مع <strong>فصل المهام</strong> و<strong>سجل تدقيق</strong> و<strong>تحقق دوري</strong>. عملي وقريب من الواقع.</td></tr>
+</table>
+
+<h2>المبدآن الأساسيان</h2>
+<div class="grid2">
+  <div class="box">
+    <h4>1. المعاملات سليمة البنية <span class="en muted">(Well-formed transactions)</span></h4>
+    <p>لا يُسمح للمستخدم بتعديل البيانات مباشرة. كل تعديل يمر عبر برنامج (إجراء) مُصمَّم ومُختبَر ومُصادَق عليه يضمن
+    أن البيانات تنتقل من حالة صحيحة إلى حالة صحيحة. مثال: لا يمكنك تعديل رصيد بيدك، بل تستعمل "إيداع" أو "سحب".</p>
+  </div>
+  <div class="box">
+    <h4>2. فصل المهام <span class="en muted">(Separation of duty)</span></h4>
+    <p>العمليات الحساسة تُقسّم بين أكثر من شخص، بحيث لا يستطيع شخص واحد ارتكاب احتيال وحده.
+    مثال: من يُدخل فاتورة المورد لا يستطيع الموافقة على دفعها.</p>
+  </div>
+</div>
+
+<h2>العناصر الأساسية (المفردات)</h2>
+<table>
+  <tr><th style="width:17%">العنصر</th><th style="width:28%">الاسم الكامل</th><th>المعنى</th><th style="width:24%">مثال (بنك)</th></tr>
+  <tr><td><strong>CDI</strong></td><td class="en">Constrained Data Item</td><td>بيانات محمية يجب الحفاظ على سلامتها.</td><td>أرصدة الحسابات، دفتر القروض، سجل المعاملات</td></tr>
+  <tr><td><strong>UDI</strong></td><td class="en">Unconstrained Data Item</td><td>بيانات غير موثوقة تأتي من الخارج.</td><td>قسيمة الإيداع الورقية، استمارة ويب، قراءة حساس</td></tr>
+  <tr><td><strong>TP</strong></td><td class="en">Transformation Procedure</td><td>الإجراء الوحيد المسموح له بتغيير CDI. يحوّل البيانات من حالة صحيحة إلى حالة صحيحة.</td><td>post_deposit، approve_withdrawal، grant_loan</td></tr>
+  <tr><td><strong>IVP</strong></td><td class="en">Integrity Verification Procedure</td><td>إجراء يتحقق أن الـ CDIs في حالة صحيحة (تدقيق، مطابقة، جرد).</td><td>reconcile_accounts (مطابقة الحسابات نهاية اليوم)</td></tr>
+  <tr><td><strong>Triple</strong></td><td class="en">Access triple (User, TP, {CDIs})</td><td>من يحق له تشغيل أي إجراء على أي بيانات.</td><td class="ltr">(teller, post_deposit, {account_balance, journal})</td></tr>
+  <tr><td><strong>Certifier</strong></td><td class="en">Security officer / auditor</td><td>الجهة التي تصادق على الإجراءات والصلاحيات. لا يجوز لها التنفيذ.</td><td>المدقق الداخلي</td></tr>
+  <tr><td><strong>Audit log</strong></td><td class="en">Append-only CDI</td><td>سجل لا يُكتب فيه إلا بالإضافة، يسمح بإعادة بناء ما حدث.</td><td>transaction_journal</td></tr>
+</table>
+
+<figure>
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="13">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33415c"/></marker>
+  </defs>
+  <rect x="0" y="0" width="760" height="330" fill="#fbfcfe" rx="10"/>
+  <!-- user -->
+  <rect x="30" y="35" width="130" height="54" rx="27" fill="#e8eefb" stroke="#2b59c3"/>
+  <text x="95" y="58" text-anchor="middle" font-weight="700">User</text>
+  <text x="95" y="76" text-anchor="middle" font-size="11" fill="#5b6475">authenticated (E3)</text>
+  <!-- UDI -->
+  <rect x="30" y="200" width="130" height="60" rx="8" fill="#fdf3e2" stroke="#9a5b00"/>
+  <text x="95" y="225" text-anchor="middle" font-weight="700">UDI</text>
+  <text x="95" y="243" text-anchor="middle" font-size="11" fill="#5b6475">untrusted input</text>
+  <!-- TP -->
+  <rect x="280" y="110" width="170" height="80" rx="10" fill="#2b59c3"/>
+  <text x="365" y="143" text-anchor="middle" font-weight="700" fill="#fff">TP</text>
+  <text x="365" y="162" text-anchor="middle" font-size="11" fill="#dfe7fb">certified procedure</text>
+  <text x="365" y="177" text-anchor="middle" font-size="11" fill="#dfe7fb">validates UDI (C5)</text>
+  <!-- CDIs -->
+  <rect x="570" y="70" width="160" height="60" rx="8" fill="#e5f4ea" stroke="#1f7a3f"/>
+  <text x="650" y="96" text-anchor="middle" font-weight="700">CDI</text>
+  <text x="650" y="114" text-anchor="middle" font-size="11" fill="#5b6475">protected data</text>
+  <rect x="570" y="170" width="160" height="60" rx="8" fill="#e5f4ea" stroke="#1f7a3f"/>
+  <text x="650" y="196" text-anchor="middle" font-weight="700">Audit log (CDI)</text>
+  <text x="650" y="214" text-anchor="middle" font-size="11" fill="#5b6475">append-only (C4)</text>
+  <!-- IVP -->
+  <rect x="570" y="268" width="160" height="46" rx="8" fill="#fff" stroke="#33415c" stroke-dasharray="4 3"/>
+  <text x="650" y="296" text-anchor="middle" font-weight="700">IVP (C1)</text>
+  <!-- certifier -->
+  <rect x="280" y="250" width="170" height="54" rx="27" fill="#fdecea" stroke="#b42318"/>
+  <text x="365" y="273" text-anchor="middle" font-weight="700">Certifier</text>
+  <text x="365" y="291" text-anchor="middle" font-size="11" fill="#5b6475">certifies, never executes (E4)</text>
+  <!-- arrows -->
+  <line x1="160" y1="62" x2="285" y2="118" stroke="#33415c" stroke-width="1.6" marker-end="url(#a1)"/>
+  <text x="165" y="138" font-size="11" fill="#33415c">only via triple (E1/E2)</text>
+  <line x1="160" y1="228" x2="285" y2="175" stroke="#9a5b00" stroke-width="1.6" marker-end="url(#a1)"/>
+  <line x1="450" y1="140" x2="568" y2="104" stroke="#1f7a3f" stroke-width="1.8" marker-end="url(#a1)"/>
+  <text x="462" y="102" font-size="11" fill="#1f7a3f">valid → valid (C2)</text>
+  <line x1="450" y1="165" x2="568" y2="196" stroke="#1f7a3f" stroke-width="1.8" marker-end="url(#a1)"/>
+  <line x1="650" y1="268" x2="650" y2="232" stroke="#33415c" stroke-dasharray="4 3" marker-end="url(#a1)"/>
+  <path d="M730,290 C755,250 755,120 732,105" fill="none" stroke="#33415c" stroke-dasharray="4 3" marker-end="url(#a1)"/>
+  <line x1="365" y1="250" x2="365" y2="192" stroke="#b42318" stroke-dasharray="5 3" marker-end="url(#a1)"/>
+  <text x="372" y="226" font-size="11" fill="#b42318">certifies</text>
+</svg>
+<figcaption>الشكل 1 — العلاقات الأساسية في Clark–Wilson: المستخدم لا يلمس الـ CDI مباشرة أبداً، بل عبر TP مصادق عليه، والـ IVP يراقب، والمصادِق لا ينفّذ.</figcaption>
+</figure>
+
+<!-- ============================== 4 ============================== -->
+<h1><span class="num">4.</span> القواعد التسع بالتفصيل</h1>
+<p>يقسم Clark وWilson القواعد إلى نوعين:</p>
+<ul>
+  <li><strong>قواعد الشهادة (Certification rules: C1–C5):</strong> يتحقق منها إنسان (مدقق/مسؤول أمن) عند تصميم النظام — <em>وهذا بالضبط ما تؤتمته أداتنا</em>.</li>
+  <li><strong>قواعد التنفيذ (Enforcement rules: E1–E4):</strong> يفرضها النظام آلياً أثناء التشغيل.</li>
+</ul>
+
+<table>
+  <tr><th style="width:8%">القاعدة</th><th style="width:40%">النص (مبسّط)</th><th>المعنى العملي ومثال على المخالفة</th></tr>
+  <tr><td><strong>C1</strong></td><td>كل IVP يجب أن يضمن أن كل الـ CDIs في حالة صحيحة.</td><td>كل بيانات محمية يجب أن يراقبها إجراء تحقق. <span class="label ko">مخالفة</span> دفتر القروض لا يراجعه أحد أبداً.</td></tr>
+  <tr><td><strong>C2</strong></td><td>كل TP يجب أن يُصادَق على أنه ينقل CDIs محددة من حالة صحيحة إلى حالة صحيحة.</td><td>الصلاحية تكون على بيانات محددة يحتاجها الإجراء فعلاً. <span class="label ko">مخالفة</span> صلاحية "الإيداع" تعطي أيضاً وصولاً لدفتر القروض الذي لا يستعمله.</td></tr>
+  <tr><td><strong>E1</strong></td><td>النظام يحتفظ بقائمة العلاقات المصادق عليها ويضمن أن الـ TPs وحدها تعدّل الـ CDIs.</td><td>لا تعديل مباشر على قاعدة البيانات. <span class="label ko">مخالفة</span> إجراء يكتب على CDI دون أن يكون مسموحاً لأي مستخدم به (إجراء "يتيم").</td></tr>
+  <tr><td><strong>E2</strong></td><td>النظام يحتفظ بثلاثيات (مستخدم، TP، CDIs) ويرفض أي تنفيذ غير مدرج.</td><td>لكل تنفيذ صلاحية صريحة. <span class="label ko">مخالفة</span> مستخدم ينفّذ إجراء غير مسجل له.</td></tr>
+  <tr><td><strong>C3</strong></td><td>قائمة الثلاثيات يجب أن تُصادَق على أنها تحترم فصل المهام.</td><td><span class="label ko">مخالفة</span> نفس الموظف يُدخل الإيداع ويوافق على السحب.</td></tr>
+  <tr><td><strong>E3</strong></td><td>النظام يجب أن يتحقق من هوية كل مستخدم يحاول تنفيذ TP.</td><td>مصادقة (كلمة سر، شهادة رقمية، مفتاح جهاز IoT). <span class="muted">قاعدة تشغيلية — مرشّحة لوضع المحاكاة.</span></td></tr>
+  <tr><td><strong>C4</strong></td><td>كل TP يجب أن يكتب في CDI إضافي-فقط (سجل) ما يكفي لإعادة بناء العملية.</td><td><span class="label ko">مخالفة</span> إجراء "الموافقة على القرض" لا يسجّل شيئاً في السجل، أو النظام بلا سجل أصلاً.</td></tr>
+  <tr><td><strong>C5</strong></td><td>كل TP يأخذ UDI كمدخل يجب أن يحوّله إلى CDI صحيح أو يرفضه، لكل القيم الممكنة.</td><td>التحقق من المدخلات. <span class="label ko">مخالفة</span> قراءة الحساس تُخزَّن دون فحص المدى والتوقيع (مهم جداً في IoT).</td></tr>
+  <tr><td><strong>E4</strong></td><td>فقط المصادِق يغيّر قوائم الصلاحيات، والمصادِق لا يملك صلاحية تنفيذ ما يصادق عليه.</td><td><span class="label ko">مخالفة</span> المدقق الداخلي يستطيع أيضاً تنفيذ عمليات الإيداع.</td></tr>
+</table>
+
+<h2>كيف تترجم أداتنا هذه القواعد إلى كود</h2>
+<p>كل قاعدة هي <strong>class مستقل</strong> في <span class="mono">backend/src/cw_tool/domain/rules/</span>، تأخذ النموذج وتُرجع قائمة مخالفات:</p>
+<table>
+  <tr><th style="width:9%">المعرّف</th><th style="width:27%">الملف / الـ class</th><th>ما يتحقق منه الكود بالضبط</th><th style="width:10%">الخطورة</th></tr>
+  <tr><td class="ltr">REF</td><td class="en">ReferentialIntegrityRule</td><td>كل اسم مستعمل (مستخدم، TP، بيانات) معرّف في النموذج. شرط بنيوي قبل كل شيء.</td><td>error</td></tr>
+  <tr><td class="ltr">C1</td><td class="en">IvpCoverageRule</td><td>كل CDI مذكور في <span class="mono">checks</span> لـ IVP واحد على الأقل.</td><td>error</td></tr>
+  <tr><td class="ltr">C2</td><td class="en">TripleCertificationRule</td><td>الـ CDIs في كل triple ⊆ ما يقرأه أو يكتبه الـ TP فعلاً.</td><td>error</td></tr>
+  <tr><td class="ltr">C3</td><td class="en">SeparationOfDutyRule</td><td>لا يوجد مستخدم مصرّح له بإجراءين متعارضين معلنين.</td><td>error</td></tr>
+  <tr><td class="ltr">C4</td><td class="en">AuditLogRule</td><td>يوجد سجل، وكل TP يكتب CDI يكتب أيضاً في السجل.</td><td>error</td></tr>
+  <tr><td class="ltr">C5</td><td class="en">UdiValidationRule</td><td>كل TP يقرأ UDI لديه <span class="mono">validates_input = true</span>.</td><td>error</td></tr>
+  <tr><td class="ltr">E1</td><td class="en">AuthorizedTpRule</td><td>كل TP يكتب CDI ممنوح لمستخدم واحد على الأقل (يغطي روح E1/E2).</td><td>warning</td></tr>
+  <tr><td class="ltr">E4</td><td class="en">CertifierSeparationRule</td><td>لا مصادِق يظهر كمستخدم منفّذ في أي triple.</td><td>error</td></tr>
+</table>
+<div class="box warn small"><strong>ملاحظة صادقة للمذكرة:</strong> E3 (المصادقة) لم تُنمذج لأنها تخص التشغيل وليس التصميم، وE2 تتحقق ضمنياً عبر الـ triples.
+اكتبا ذلك بوضوح في فصل "الحدود" (Limitations)، واذكرا أن وضع المحاكاة يغطيهما.</div>
+
+<!-- ============================== 5 ============================== -->
+<h1><span class="num">5.</span> مثال كامل خطوة بخطوة: نظام بنكي</h1>
+
+<h3>الخطوة 1 — الوصف النصي (ما يكتبه المستخدم)</h3>
+<div class="box small"><span class="en">A bank branch keeps customer account balances, a loan book and a transaction journal. Tellers post deposits from paper deposit slips, which must be validated first. Supervisors approve withdrawals and the branch manager grants loans. Every operation is recorded in the transaction journal. The teller who posts a deposit must never be the person who approves a withdrawal. An internal auditor certifies the procedures and reconciles accounts but never handles money.</span></div>
+
+<h3>الخطوة 2 — النموذج المنظّم (ما يستخرجه الـ LLM)</h3>
+<pre>{
+  "users":      ["teller", "supervisor", "branch_manager", "internal_auditor"],
+  "certifiers": ["internal_auditor"],
+  "cdis":       ["account_balance", "loan_book", "transaction_journal"],
+  "udis":       ["deposit_slip"],
+  "tps": [
+    {"name": "post_deposit",       "reads": ["deposit_slip"],    "writes": ["account_balance", "transaction_journal"], "validates_input": true},
+    {"name": "approve_withdrawal", "reads": ["account_balance"], "writes": ["account_balance", "transaction_journal"]},
+    {"name": "grant_loan",         "reads": ["account_balance"], "writes": ["loan_book", "transaction_journal"]}
+  ],
+  "ivps": [
+    {"name": "reconcile_accounts", "checks": ["account_balance", "transaction_journal"]},
+    {"name": "review_loan_book",   "checks": ["loan_book"]}
+  ],
+  "triples": [
+    {"user": "teller",         "tp": "post_deposit",       "cdis": ["account_balance", "transaction_journal"]},
+    {"user": "supervisor",     "tp": "approve_withdrawal", "cdis": ["account_balance", "transaction_journal"]},
+    {"user": "branch_manager", "tp": "grant_loan",         "cdis": ["loan_book", "transaction_journal"]}
+  ],
+  "separation_of_duties": [{"first_tp": "post_deposit", "second_tp": "approve_withdrawal"}],
+  "audit_log": "transaction_journal"
+}</pre>
+
+<h3>الخطوة 3 — التحقق</h3>
+<p>المحقق يشغّل القواعد الثمانية. هذا النموذج <span class="label ok">Compliant</span>. لنكسره عمداً ونرى:</p>
+<table>
+  <tr><th style="width:42%">التعديل (الخطأ)</th><th>ما يكتشفه المحقق</th></tr>
+  <tr><td>نحذف <span class="mono">review_loan_book</span></td><td><span class="mono">C1 error</span>: CDI 'loan_book' is not checked by any IVP.</td></tr>
+  <tr><td>نعطي teller أيضاً <span class="mono">approve_withdrawal</span></td><td><span class="mono">C3 error</span>: User 'teller' can run both ... violating separation of duty.</td></tr>
+  <tr><td>نجعل <span class="mono">validates_input = false</span></td><td><span class="mono">C5 error</span>: TP 'post_deposit' reads untrusted input ['deposit_slip'] without validating it.</td></tr>
+  <tr><td>نضيف triple للمدقق</td><td><span class="mono">E4 error</span>: Certifier 'internal_auditor' is also authorized to execute TPs.</td></tr>
+</table>
+
+<h3>الخطوة 4 — الشرح والإصلاح (ما يعيده الـ LLM)</h3>
+<pre>{
+  "explanations": [
+    {"rule_id": "C3",
+     "explanation": "The same teller could post a fake deposit and approve its withdrawal, stealing money alone.",
+     "fix": "Remove approve_withdrawal from the teller; keep it with the supervisor only."}
+  ],
+  "model": { ...corrected model... }
+}</pre>
+<h3>الخطوة 5 — إعادة التحقق</h3>
+<p>النموذج المُصلح يُعاد إلى المحقق. إن بقيت مخالفات، يُرسل للـ LLM مرة أخرى (حتى 3 جولات). الواجهة تعرض الجولات:
+<span class="mono">Round 1: C3 → no violations</span>.</p>
+
+<!-- ============================== PART 2 ============================== -->
+<h1><span class="num">6.</span> المعمارية العامة وتدفق البيانات</h1>
+<figure>
+<svg viewBox="0 0 760 360" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12.5">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#33415c"/></marker></defs>
+  <rect width="760" height="360" fill="#fbfcfe" rx="10"/>
+  <!-- browser -->
+  <rect x="20" y="30" width="200" height="300" rx="10" fill="#fff" stroke="#2b59c3"/>
+  <text x="120" y="54" text-anchor="middle" font-weight="700" fill="#2b59c3">Browser — Frontend</text>
+  <text x="120" y="72" text-anchor="middle" font-size="11" fill="#5b6475">React 19 + TypeScript + Vite</text>
+  <rect x="38" y="90" width="164" height="40" rx="6" fill="#e8eefb"/><text x="120" y="115" text-anchor="middle">AnalysisPanel (AI)</text>
+  <rect x="38" y="140" width="164" height="40" rx="6" fill="#e8eefb"/><text x="120" y="165" text-anchor="middle">Model editor + Verify</text>
+  <rect x="38" y="190" width="164" height="40" rx="6" fill="#e8eefb"/><text x="120" y="215" text-anchor="middle">ReportView</text>
+  <rect x="38" y="250" width="164" height="60" rx="6" fill="#f4f6f9" stroke="#d9dde5"/><text x="120" y="275" text-anchor="middle">HTTP gateways</text><text x="120" y="293" text-anchor="middle" font-size="11" fill="#5b6475">zod validation</text>
+  <!-- backend -->
+  <rect x="290" y="30" width="250" height="300" rx="10" fill="#fff" stroke="#1f7a3f"/>
+  <text x="415" y="54" text-anchor="middle" font-weight="700" fill="#1f7a3f">Backend — FastAPI (Python)</text>
+  <rect x="308" y="70" width="214" height="38" rx="6" fill="#e5f4ea"/><text x="415" y="94" text-anchor="middle">REST API /api/v1 (routes, DTOs)</text>
+  <rect x="308" y="118" width="214" height="56" rx="6" fill="#e5f4ea"/><text x="415" y="140" text-anchor="middle">Use cases</text><text x="415" y="159" text-anchor="middle" font-size="11" fill="#5b6475">Verify · Analyze · BuildDataset</text>
+  <rect x="308" y="184" width="214" height="56" rx="6" fill="#1f7a3f"/><text x="415" y="206" text-anchor="middle" fill="#fff" font-weight="700">Domain: Clark–Wilson rules</text><text x="415" y="225" text-anchor="middle" font-size="11" fill="#dff2e5">deterministic verifier</text>
+  <rect x="308" y="250" width="214" height="60" rx="6" fill="#f4f6f9" stroke="#d9dde5"/><text x="415" y="274" text-anchor="middle">Infrastructure adapters</text><text x="415" y="292" text-anchor="middle" font-size="11" fill="#5b6475">LLM · files · retriever · config</text>
+  <!-- right -->
+  <rect x="600" y="40" width="140" height="70" rx="10" fill="#fdf3e2" stroke="#9a5b00"/><text x="670" y="68" text-anchor="middle" font-weight="700">Claude API</text><text x="670" y="88" text-anchor="middle" font-size="11" fill="#5b6475">claude-opus-5-5</text>
+  <rect x="600" y="130" width="140" height="70" rx="10" fill="#fdf3e2" stroke="#9a5b00"/><text x="670" y="158" text-anchor="middle" font-weight="700">Ollama (local)</text><text x="670" y="178" text-anchor="middle" font-size="11" fill="#5b6475">LoRA fine-tuned model</text>
+  <rect x="600" y="230" width="140" height="80" rx="10" fill="#fff" stroke="#33415c"/><text x="670" y="256" text-anchor="middle" font-weight="700">Dataset files</text><text x="670" y="275" text-anchor="middle" font-size="11" fill="#5b6475">20 scenarios (.json)</text><text x="670" y="292" text-anchor="middle" font-size="11" fill="#5b6475">260 examples (.jsonl)</text>
+  <!-- arrows -->
+  <line x1="202" y1="280" x2="306" y2="90" stroke="#33415c" stroke-width="1.6" marker-end="url(#a2)" marker-start="url(#a2)"/>
+  <text x="232" y="160" font-size="11" fill="#33415c" transform="rotate(-61 232 160)">HTTP + JSON</text>
+  <line x1="522" y1="280" x2="598" y2="78" stroke="#9a5b00" stroke-width="1.4" marker-end="url(#a2)"/>
+  <line x1="522" y1="284" x2="598" y2="168" stroke="#9a5b00" stroke-width="1.4" marker-end="url(#a2)"/>
+  <line x1="522" y1="290" x2="598" y2="270" stroke="#33415c" stroke-width="1.4" marker-end="url(#a2)"/>
+  <text x="560" y="66" font-size="10.5" fill="#9a5b00">HTTPS</text>
+</svg>
+<figcaption>الشكل 2 — المعمارية العامة: المتصفح يتحدث مع FastAPI بـ JSON، والـ Backend يتحدث مع الـ LLM (سحابي أو محلي) ويقرأ ملفات الـ Dataset.</figcaption>
+</figure>
+
+<h2>رحلة طلب واحد: "Analyze with AI"</h2>
+<ol>
+  <li>المستخدم يكتب الوصف في <span class="mono">AnalysisPanel</span> ويضغط الزر.</li>
+  <li>الـ hook <span class="mono">useAnalysis</span> يتحقق من الطول (≥ 20 حرفاً) ثم يستدعي <span class="mono">HttpAnalysisGateway.analyze()</span>.</li>
+  <li>طلب <span class="mono">POST /api/v1/models/analyze</span> بجسم <span class="mono">{"description": "..."}</span>.</li>
+  <li>FastAPI يتحقق من الجسم بـ Pydantic، ويحقن <span class="mono">AnalyzeSystemUseCase</span> عبر <span class="mono">Depends</span>.</li>
+  <li>الـ use case: يسترجع 3 أمثلة مشابهة ← يطلب من الـ LLM النموذج ← يتحقق ← حلقة الإصلاح.</li>
+  <li>النتيجة تُحوَّل إلى DTO وتُعاد كـ JSON، والـ Frontend يتحقق من شكلها بـ zod قبل عرضها.</li>
+</ol>
+
+<!-- ============================== 7 ============================== -->
+<h1><span class="num">7.</span> Clean Architecture وSOLID وأنماط التصميم</h1>
+<h2>الطبقات الأربع وقاعدة الاعتماد</h2>
+<div class="grid2">
+<figure style="margin:0">
+<svg viewBox="0 0 330 330" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+  <circle cx="165" cy="165" r="158" fill="#f4f6f9" stroke="#33415c"/>
+  <circle cx="165" cy="165" r="118" fill="#fdf3e2" stroke="#9a5b00"/>
+  <circle cx="165" cy="165" r="80" fill="#e8eefb" stroke="#2b59c3"/>
+  <circle cx="165" cy="165" r="44" fill="#1f7a3f"/>
+  <text x="165" y="161" text-anchor="middle" fill="#fff" font-weight="700">Domain</text>
+  <text x="165" y="177" text-anchor="middle" fill="#dff2e5" font-size="10">rules, model</text>
+  <text x="165" y="106" text-anchor="middle" fill="#2b59c3" font-weight="700">Application</text>
+  <text x="165" y="64" text-anchor="middle" fill="#9a5b00" font-weight="700">Infrastructure</text>
+  <text x="165" y="26" text-anchor="middle" fill="#33415c" font-weight="700">Presentation</text>
+  <text x="165" y="300" text-anchor="middle" fill="#33415c" font-size="10.5">dependencies point inward only</text>
+</svg>
+<figcaption>الشكل 3 — الاعتماد يتجه دائماً نحو الداخل.</figcaption>
+</figure>
+<div>
+<table class="small">
+  <tr><th>الطبقة</th><th>ماذا تحتوي</th></tr>
+  <tr><td><strong>Domain</strong></td><td>النموذج (CDI، TP...)، المخالفات، القواعد الثمانية. <strong>بلا أي مكتبة خارجية.</strong></td></tr>
+  <tr><td><strong>Application</strong></td><td>حالات الاستعمال: التحقق، التحليل بالـ LLM، بناء الـ Dataset، والـ Ports (الواجهات المجردة).</td></tr>
+  <tr><td><strong>Infrastructure</strong></td><td>التنفيذ الملموس: Claude SDK، Ollama، قراءة الملفات، الـ retriever، الإعدادات.</td></tr>
+  <tr><td><strong>Presentation</strong></td><td>FastAPI (routes، DTOs، mappers) وأداة سطر الأوامر CLI.</td></tr>
+</table>
+<div class="box ok small">هذه القاعدة <strong>مضمونة باختبار آلي</strong> (<span class="mono">test_architecture.py</span>): لو استورد أحدكما FastAPI أو Pydantic داخل الـ domain يفشل الاختبار فوراً.</div>
+</div>
+</div>
+
+<h2>SOLID في المشروع</h2>
+<table>
+  <tr><th style="width:24%">المبدأ</th><th>أين يظهر</th></tr>
+  <tr><td><strong>S</strong> — Single Responsibility</td><td>كل قاعدة في class خاص؛ <span class="mono">PromptBuilder</span> يبني البرومبتات فقط؛ <span class="mono">LlmClient</span> يرسل ويستقبل فقط.</td></tr>
+  <tr><td><strong>O</strong> — Open/Closed</td><td>قاعدة جديدة (مثلاً E3) = class جديد يُضاف إلى <span class="mono">default_rules()</span> دون تعديل أي قاعدة موجودة. نفس الشيء لـ Mutation جديد.</td></tr>
+  <tr><td><strong>L</strong> — Liskov Substitution</td><td>أي <span class="mono">LlmClient</span> (Claude، Ollama، Fake للاختبار) يمكن استبداله بآخر دون أن يلاحظ الـ use case.</td></tr>
+  <tr><td><strong>I</strong> — Interface Segregation</td><td>واجهات صغيرة: <span class="mono">ScenarioSource</span>، <span class="mono">ExampleSink</span>، <span class="mono">ExampleRetriever</span>، <span class="mono">VerificationGateway</span>، <span class="mono">AnalysisGateway</span>.</td></tr>
+  <tr><td><strong>D</strong> — Dependency Inversion</td><td>الـ use cases تعتمد على Ports (Protocol/interface) وليس على Claude أو fetch. الحقن عبر FastAPI <span class="mono">Depends</span> وReact Context.</td></tr>
+</table>
+
+<h2>أنماط التصميم المستعملة (Design Patterns)</h2>
+<table>
+  <tr><th style="width:24%">النمط</th><th>أين</th><th style="width:34%">لماذا</th></tr>
+  <tr><td>Strategy</td><td>القواعد <span class="mono">IntegrityRule</span>، عمليات التحوير <span class="mono">Mutation</span></td><td>خوارزميات قابلة للتبديل بنفس الواجهة.</td></tr>
+  <tr><td>Composite</td><td><span class="mono">CompositeMutation</span></td><td>دمج عدة أخطاء في مثال واحد.</td></tr>
+  <tr><td>Ports &amp; Adapters (Hexagonal)</td><td><span class="mono">LlmClient</span> ← <span class="mono">AnthropicLlmClient</span>/<span class="mono">OllamaLlmClient</span>؛ Gateways في الـ Frontend</td><td>عزل المنطق عن التقنيات الخارجية.</td></tr>
+  <tr><td>Factory</td><td><span class="mono">default_rules()</span>، <span class="mono">default_mutations()</span>، <span class="mono">build_llm_client()</span>، <span class="mono">createServiceContext()</span></td><td>مكان واحد لإنشاء الكائنات.</td></tr>
+  <tr><td>Builder</td><td><span class="mono">PromptBuilder</span>؛ <span class="mono">bank_model(**changes)</span> في الاختبارات (Test Data Builder)</td><td>بناء كائنات معقدة خطوة بخطوة.</td></tr>
+  <tr><td>DTO + Mapper</td><td><span class="mono">schemas.py</span> + <span class="mono">mappers.py</span></td><td>عقد الـ API منفصل عن الـ domain.</td></tr>
+  <tr><td>Dependency Injection</td><td>FastAPI <span class="mono">Depends</span>، React Context</td><td>اختبار سهل بحقن Fakes.</td></tr>
+  <tr><td>Template Method</td><td><span class="mono">requestJson()</span> في الـ Frontend</td><td>منطق موحّد لأخطاء الشبكة والتحقق من الاستجابة.</td></tr>
+  <tr><td>State Machine</td><td><span class="mono">useVerification</span>/<span class="mono">useAnalysis</span>: idle → loading → success | error</td><td>حالات واجهة واضحة ومستحيل خلطها.</td></tr>
+  <tr><td>Value Object</td><td>كل كائنات الـ domain <span class="mono">frozen dataclasses</span></td><td>عدم قابلية التعديل = لا آثار جانبية.</td></tr>
+</table>
+
+<!-- ============================== 8 ============================== -->
+<h1><span class="num">8.</span> الـ Backend بالتفصيل</h1>
+<h2>التقنيات</h2>
+<p><strong>Python 3.12+</strong>، <strong>FastAPI</strong> (إطار API)، <strong>Pydantic v2</strong> (التحقق من الطلبات)، <strong>Uvicorn</strong> (الخادم)،
+<strong>Anthropic SDK</strong> (Claude)، <strong>httpx</strong> (Ollama)، <strong>pytest + coverage</strong>، <strong>ruff</strong> (تنسيق وفحص)، <strong>mypy --strict</strong> (فحص الأنواع).</p>
+
+<h2>شجرة الملفات</h2>
+<pre>backend/src/cw_tool/
+├── domain/                     <span class="c"># pure business rules, zero frameworks</span>
+│   ├── model.py                <span class="c"># ClarkWilsonModel, TP, IVP, AccessTriple, SeparationOfDuty</span>
+│   ├── violation.py            <span class="c"># Violation, Severity</span>
+│   ├── dataset.py              <span class="c"># Scenario, LabeledExample</span>
+│   └── rules/                  <span class="c"># base.py (Strategy) + references, certification, enforcement</span>
+├── application/
+│   ├── verify_model.py         <span class="c"># VerifyModelUseCase, VerificationReport</span>
+│   ├── codec.py                <span class="c"># strict JSON &lt;-&gt; domain</span>
+│   ├── dataset/                <span class="c"># mutations.py, build.py, validate.py, ports.py</span>
+│   └── llm/                    <span class="c"># ports.py, prompts.py, analyze.py</span>
+├── infrastructure/
+│   ├── llm.py                  <span class="c"># AnthropicLlmClient, OllamaLlmClient</span>
+│   ├── retrieval.py            <span class="c"># TfidfExampleRetriever (few-shot / RAG)</span>
+│   ├── files.py                <span class="c"># JsonScenarioSource, JsonlExampleSink</span>
+│   ├── config.py, paths.py     <span class="c"># env settings, .env loading</span>
+├── presentation/
+│   ├── api/                    <span class="c"># routes.py, schemas.py, mappers.py, dependencies.py</span>
+│   └── cli.py                  <span class="c"># python -m cw_tool.presentation.cli build|validate</span>
+└── main.py                     <span class="c"># create_app() — composition root</span></pre>
+
+<h2>نقاط الـ API</h2>
+<table>
+  <tr><th class="ltr" style="width:34%">Endpoint</th><th>الوظيفة</th><th style="width:22%">الأكواد</th></tr>
+  <tr><td class="ltr">GET /api/v1/health</td><td>هل الخادم يعمل؟</td><td class="ltr">200</td></tr>
+  <tr><td class="ltr">GET /api/v1/rules</td><td>قائمة القواعد ووصفها.</td><td class="ltr">200</td></tr>
+  <tr><td class="ltr">POST /api/v1/models/verify</td><td>يستقبل نموذج JSON ويعيد تقرير المخالفات.</td><td class="ltr">200, 422</td></tr>
+  <tr><td class="ltr">GET /api/v1/llm/status</td><td>هل الـ LLM مفعّل؟ أي مزود وأي نموذج؟</td><td class="ltr">200</td></tr>
+  <tr><td class="ltr">POST /api/v1/models/analyze</td><td>يستقبل وصفاً نصياً ويعيد: النموذج المستخرج، التقرير، الشروح، النموذج المصلح، الجولات.</td><td class="ltr">200, 422, 502, 503</td></tr>
+</table>
+<p class="small muted">التوثيق التفاعلي التلقائي متاح على <span class="mono">http://localhost:8000/docs</span> (Swagger UI) — مفيد جداً لعرضه في المذكرة.</p>
+
+<h2>إعدادات الـ LLM (متغيرات البيئة أو ملف backend/.env)</h2>
+<table>
+  <tr><th class="ltr">Variable</th><th>القيم</th></tr>
+  <tr><td class="ltr">CW_LLM_PROVIDER</td><td><span class="mono">anthropic</span> أو <span class="mono">ollama</span> أو <span class="mono">none</span> (افتراضي)</td></tr>
+  <tr><td class="ltr">ANTHROPIC_API_KEY</td><td>مفتاح Claude (لا يُرفع إلى git أبداً)</td></tr>
+  <tr><td class="ltr">CW_LLM_MODEL</td><td>الافتراضي مع Anthropic: <span class="mono">claude-opus-5-5</span>؛ إلزامي مع Ollama (مثل <span class="mono">qwen2.5:7b</span>)</td></tr>
+  <tr><td class="ltr">CW_LLM_EFFORT</td><td><span class="mono">low … max</span> (افتراضي <span class="mono">high</span>)</td></tr>
+  <tr><td class="ltr">CW_OLLAMA_URL</td><td>افتراضي <span class="mono">http://localhost:11434</span></td></tr>
+</table>
+
+<!-- ============================== 9 ============================== -->
+<h1><span class="num">9.</span> الـ Frontend بالتفصيل</h1>
+<p><strong>React 19</strong> + <strong>TypeScript (strict)</strong> + <strong>Vite</strong> للبناء، <strong>zod</strong> للتحقق من البيانات القادمة من الخادم،
+<strong>Vitest + Testing Library</strong> للاختبارات. نفس فكرة الطبقات مطبقة:</p>
+<pre>frontend/src/
+├── domain/           <span class="c"># model.ts, analysis.ts, samples.ts — pure types + helpers</span>
+├── application/      <span class="c"># ports.ts (VerificationGateway, AnalysisGateway), schemas.ts (zod), parseModel.ts</span>
+├── infrastructure/   <span class="c"># httpClient.ts (requestJson), httpVerificationGateway.ts, httpAnalysisGateway.ts</span>
+├── presentation/     <span class="c"># App, AnalysisPanel, ReportView, hooks (useVerification, useAnalysis), DI contexts</span>
+└── main.tsx          <span class="c"># composition root: the only file that knows the real HTTP adapters</span></pre>
+<table>
+  <tr><th style="width:28%">المكوّن</th><th>الدور</th></tr>
+  <tr><td class="en">AnalysisPanel</td><td>حالة الـ LLM، إدخال الوصف، عرض: التقرير الأولي ← الشروح ← جولات الإصلاح ← التقرير النهائي، وأزرار "افتح في المحرر".</td></tr>
+  <tr><td class="en">App (Model editor)</td><td>محرر JSON، زر Verify، تحميل مثال البنك.</td></tr>
+  <tr><td class="en">ReportView</td><td>شارة Compliant/Not compliant، عدد الأخطاء والتحذيرات، قائمة المخالفات.</td></tr>
+  <tr><td class="en">useVerification / useAnalysis</td><td>آلات حالة: idle → loading → success | error.</td></tr>
+  <tr><td class="en">createServiceContext</td><td>Factory لإنشاء Provider + hook لكل خدمة (حقن الاعتماديات).</td></tr>
+</table>
+<div class="box note small"><strong>المتبقي في الواجهة:</strong> رسم النموذج كمخطط تفاعلي (React Flow) ووضع المحاكاة — انظر الفصلين 16 و17.</div>
+
+<!-- ============================== 10 ============================== -->
+<h1><span class="num">10.</span> البروتوكولات والصيغ المستعملة</h1>
+<p>كلمة "بروتوكول" في مشروعنا لها معنيان: <strong>بروتوكولات الاتصال</strong> بين المكونات، و<strong>"البروتوكول" الأمني</strong> نفسه أي قواعد Clark–Wilson.</p>
+<table>
+  <tr><th style="width:26%">البروتوكول / الصيغة</th><th>أين ولماذا</th></tr>
+  <tr><td>HTTP/1.1 + REST</td><td>بين المتصفح وFastAPI. موارد واضحة (<span class="mono">/models/verify</span>) وأفعال HTTP (GET/POST) وأكواد حالة ذات معنى (422 مدخل خاطئ، 502 فشل الـ LLM، 503 الـ LLM غير مفعّل).</td></tr>
+  <tr><td>JSON</td><td>صيغة كل الطلبات والاستجابات ونموذج Clark–Wilson نفسه.</td></tr>
+  <tr><td>JSON Schema</td><td>يصف شكل النموذج بدقة (<span class="mono">MODEL_SCHEMA</span>) ويُرسل للـ LLM لإجباره على مخرجات صالحة (Structured Outputs).</td></tr>
+  <tr><td>CORS</td><td>يسمح فقط لـ <span class="mono">localhost:5173</span> (الواجهة) بالاتصال بالـ API — حماية من مواقع أخرى. مُختبَر.</td></tr>
+  <tr><td>HTTPS + Anthropic Messages API</td><td>الاتصال بـ Claude عبر الـ SDK الرسمي (<span class="mono">POST /v1/messages</span>) مع <span class="mono">output_config.format = json_schema</span> و<span class="mono">effort</span>، وfallback عند الرفض.</td></tr>
+  <tr><td>Ollama Chat API</td><td><span class="mono">POST /api/chat</span> محلياً مع <span class="mono">format = schema</span> — للنموذج المدرّب لاحقاً.</td></tr>
+  <tr><td>JSONL</td><td>صيغة الـ Dataset (سطر = مثال)؛ الصيغة القياسية لتدريب الـ LLMs.</td></tr>
+  <tr><td>.env</td><td>إعدادات وأسرار محلية خارج الكود وخارج git.</td></tr>
+</table>
+<div class="box warn small"><strong>للـ IoT في المذكرة:</strong> في الأنظمة الحقيقية تصل بيانات الحساسات عبر بروتوكولات مثل MQTT أو CoAP أو Modbus. في نموذج Clark–Wilson هذه الرسائل هي <strong>UDIs</strong>، والبوابة التي تستقبلها هي <strong>TP</strong> يجب أن يتحقق منها (C5: التوقيع، المدى، التوقيت). هذا ربط ممتاز بين تخصصكما والنموذج.</div>
+
+<!-- ============================== 11 ============================== -->
+<h1><span class="num">11.</span> استراتيجية الاختبارات</h1>
+<div class="grid3">
+  <div class="box ok"><h4>Backend</h4><p><strong>460+ اختبار</strong><br>تغطية <strong>100%</strong><br>ruff + mypy strict نظيفان</p></div>
+  <div class="box ok"><h4>Frontend</h4><p><strong>72 اختباراً</strong><br>تغطية <strong>100%</strong> للأسطر<br>tsc strict نظيف</p></div>
+  <div class="box note"><h4>القاعدة</h4><p>لا ميزة دون اختبار. شرط التغطية ≥ 95% يُفشل البناء تلقائياً.</p></div>
+</div>
+<table>
+  <tr><th style="width:26%">النوع</th><th>أمثلة</th></tr>
+  <tr><td>Unit</td><td>كل قاعدة: حالة سليمة + أقل تعديل يكسرها + حالات حدية. كل Mutation: يكسر <em>بالضبط</em> القواعد المتوقعة ولا يعدّل المدخل.</td></tr>
+  <tr><td>Integration</td><td>الـ API عبر TestClient (CORS، 422، 503، حقن القواعد)، قراءة/كتابة الملفات، الـ CLI.</td></tr>
+  <tr><td>Architecture</td><td>الـ domain لا يستورد أي إطار؛ الـ application لا يستورد infrastructure.</td></tr>
+  <tr><td>Dataset quality gate</td><td>كل سيناريو حقيقي: سليم 100%، وصفه ≥ 50 كلمة، يذكر كل الأدوار، كل الـ mutations تنطبق عليه.</td></tr>
+  <tr><td>Test doubles</td><td><span class="mono">ScriptedLlm</span> (LLM وهمي بأجوبة مسجلة)، <span class="mono">FakeGateway</span>، Mock transports — لا شبكة ولا مفتاح في الاختبارات.</td></tr>
+  <tr><td>UI</td><td>Testing Library: نقر، كتابة، حالات تحميل وخطأ، فتح النموذج في المحرر.</td></tr>
+</table>
+
+<!-- ============================== PART 3 ============================== -->
+<h1><span class="num">12.</span> خط المعالجة Neuro-Symbolic</h1>
+<figure>
+<svg viewBox="0 0 760 270" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12.5">
+  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#33415c"/></marker></defs>
+  <rect width="760" height="270" fill="#fbfcfe" rx="10"/>
+  <rect x="15" y="80" width="110" height="64" rx="8" fill="#fff" stroke="#33415c"/><text x="70" y="108" text-anchor="middle" font-weight="700">Description</text><text x="70" y="126" text-anchor="middle" font-size="11" fill="#5b6475">natural language</text>
+  <rect x="150" y="20" width="120" height="44" rx="8" fill="#f4f6f9" stroke="#d9dde5"/><text x="210" y="47" text-anchor="middle" font-size="11.5">Retriever: top-3 examples</text>
+  <rect x="150" y="80" width="120" height="64" rx="8" fill="#fdf3e2" stroke="#9a5b00"/><text x="210" y="108" text-anchor="middle" font-weight="700">LLM</text><text x="210" y="126" text-anchor="middle" font-size="11" fill="#5b6475">extract (JSON schema)</text>
+  <rect x="295" y="80" width="110" height="64" rx="8" fill="#fff" stroke="#33415c"/><text x="350" y="108" text-anchor="middle" font-weight="700">CW model</text><text x="350" y="126" text-anchor="middle" font-size="11" fill="#5b6475">extracted</text>
+  <rect x="430" y="80" width="120" height="64" rx="8" fill="#1f7a3f"/><text x="490" y="108" text-anchor="middle" font-weight="700" fill="#fff">Verifier</text><text x="490" y="126" text-anchor="middle" font-size="11" fill="#dff2e5">8 deterministic rules</text>
+  <rect x="580" y="20" width="165" height="54" rx="8" fill="#e5f4ea" stroke="#1f7a3f"/><text x="662" y="44" text-anchor="middle" font-weight="700">No violations</text><text x="662" y="62" text-anchor="middle" font-size="11" fill="#5b6475">done ✓</text>
+  <rect x="580" y="150" width="165" height="64" rx="8" fill="#fdf3e2" stroke="#9a5b00"/><text x="662" y="176" text-anchor="middle" font-weight="700">LLM: explain + repair</text><text x="662" y="195" text-anchor="middle" font-size="11" fill="#5b6475">explanations + fixed model</text>
+  <line x1="125" y1="112" x2="148" y2="112" stroke="#33415c" stroke-width="1.6" marker-end="url(#a3)"/>
+  <line x1="210" y1="64" x2="210" y2="78" stroke="#33415c" stroke-width="1.4" marker-end="url(#a3)"/>
+  <line x1="270" y1="112" x2="293" y2="112" stroke="#33415c" stroke-width="1.6" marker-end="url(#a3)"/>
+  <line x1="405" y1="112" x2="428" y2="112" stroke="#33415c" stroke-width="1.6" marker-end="url(#a3)"/>
+  <line x1="550" y1="100" x2="580" y2="60" stroke="#1f7a3f" stroke-width="1.6" marker-end="url(#a3)"/>
+  <line x1="550" y1="128" x2="580" y2="170" stroke="#9a5b00" stroke-width="1.6" marker-end="url(#a3)"/>
+  <text x="552" y="160" font-size="11" fill="#9a5b00">violations</text>
+  <path d="M600,214 C560,262 480,262 490,146" fill="none" stroke="#9a5b00" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#a3)"/>
+  <text x="470" y="250" font-size="11" fill="#9a5b00">verify again (max 3 rounds)</text>
+</svg>
+<figcaption>الشكل 4 — الـ LLM يفهم ويقترح، والمحقق الحتمي يقرر. حلقة الإصلاح تتوقف عند صفر مخالفات أو بعد 3 جولات.</figcaption>
+</figure>
+
+<h2>تفاصيل مهمة في التصميم</h2>
+<ul>
+  <li><strong>الأمانة في الاستخراج:</strong> البرومبت يأمر الـ LLM بأن ينمذج <em>ما يقوله النص بالضبط بما في ذلك عيوبه</em>، وألّا يضيف ضوابط غير مذكورة. وإلا لأخفى الثغرات التي نريد اكتشافها.</li>
+  <li><strong>Structured Outputs:</strong> نرسل JSON Schema صارماً (كل الحقول إلزامية، لا حقول إضافية)، فيصبح الرد JSON صالحاً بنيوياً.</li>
+  <li><strong>إعادة المحاولة عند الخطأ:</strong> إن أعاد الـ LLM شيئاً لا يمر في الـ codec الصارم، نعيد إرساله مع رسالة الخطأ بالضبط (حتى محاولتين).</li>
+  <li><strong>System prompt ثابت:</strong> يحتوي تعريف المفردات والقواعد، ولا يتغير بين الطلبات — مناسب للـ prompt caching (تقليل التكلفة).</li>
+  <li><strong>Few-shot تلقائي:</strong> الـ <span class="mono">TfidfExampleRetriever</span> يختار أقرب 3 سيناريوهات من الـ Dataset للوصف، ويضعها كأمثلة في البرومبت.</li>
+  <li><strong>الرفض والأخطاء:</strong> رفض النموذج ← HTTP 422؛ فشل الاتصال أو مخرجات معطوبة ← 502؛ لا LLM ← 503 مع رسالة توضح كيف تفعّله.</li>
+</ul>
+
+<!-- ============================== 13 ============================== -->
+<h1><span class="num">13.</span> الـ Dataset: كيف بنينا 260 مثالاً مصنّفاً</h1>
+<figure>
+<svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12.5">
+  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#33415c"/></marker></defs>
+  <rect width="760" height="200" fill="#fbfcfe" rx="10"/>
+  <rect x="20" y="60" width="140" height="80" rx="8" fill="#fff" stroke="#33415c"/><text x="90" y="88" text-anchor="middle" font-weight="700">20 scenarios</text><text x="90" y="106" text-anchor="middle" font-size="11" fill="#5b6475">hand-written, compliant</text><text x="90" y="122" text-anchor="middle" font-size="11" fill="#5b6475">15 domains</text>
+  <rect x="200" y="60" width="150" height="80" rx="8" fill="#e8eefb" stroke="#2b59c3"/><text x="275" y="88" text-anchor="middle" font-weight="700">12 mutations</text><text x="275" y="106" text-anchor="middle" font-size="11" fill="#5b6475">9 single + 3 composite</text><text x="275" y="122" text-anchor="middle" font-size="11" fill="#5b6475">inject known flaws</text>
+  <rect x="390" y="60" width="150" height="80" rx="8" fill="#1f7a3f"/><text x="465" y="88" text-anchor="middle" font-weight="700" fill="#fff">Verifier cross-check</text><text x="465" y="108" text-anchor="middle" font-size="11" fill="#dff2e5">expected == reported ?</text><text x="465" y="124" text-anchor="middle" font-size="11" fill="#dff2e5">else: build fails</text>
+  <rect x="580" y="60" width="160" height="80" rx="8" fill="#fff" stroke="#33415c"/><text x="660" y="88" text-anchor="middle" font-weight="700">examples.jsonl</text><text x="660" y="106" text-anchor="middle" font-size="11" fill="#5b6475">20 × (1 + 12) = 260</text><text x="660" y="122" text-anchor="middle" font-size="11" fill="#5b6475">labeled rows</text>
+  <line x1="160" y1="100" x2="198" y2="100" stroke="#33415c" stroke-width="1.6" marker-end="url(#a4)"/>
+  <line x1="350" y1="100" x2="388" y2="100" stroke="#33415c" stroke-width="1.6" marker-end="url(#a4)"/>
+  <line x1="540" y1="100" x2="578" y2="100" stroke="#33415c" stroke-width="1.6" marker-end="url(#a4)"/>
+</svg>
+<figcaption>الشكل 5 — توليد الـ Dataset بأسلوب Mutation Testing: نكتب الصحيح يدوياً، ونكسره آلياً بطريقة معروفة.</figcaption>
+</figure>
+
+<h2>السيناريوهات العشرون</h2>
+<table class="small">
+  <tr><th>المجال</th><th>السيناريوهات</th></tr>
+  <tr><td>المالية / التأمين / الاتصالات</td><td>bank_branch، insurance_claims، telecom_billing</td></tr>
+  <tr><td>الصحة</td><td>hospital_ehr، pharmacy_dispensing، clinical_trial</td></tr>
+  <tr><td><strong>IoT</strong></td><td>smart_meter_billing، industrial_scada، smart_home_access، cold_chain (+ بوابات حساسات في غيرها)</td></tr>
+  <tr><td>الحكومة والقطاع العام</td><td>tax_filing، election_tally، land_registry، public_procurement</td></tr>
+  <tr><td>أخرى</td><td>payroll، university_grades، library_loans، airline_booking، ecommerce_orders، warehouse_inventory</td></tr>
+</table>
+
+<h2>عمليات التحوير (Mutation operators)</h2>
+<table class="small">
+  <tr><th class="ltr" style="width:30%">Mutation</th><th style="width:10%">يكسر</th><th>ماذا يفعل</th></tr>
+  <tr><td class="ltr">undeclared_reference</td><td>REF</td><td>TP يكتب في بيانات غير معرّفة.</td></tr>
+  <tr><td class="ltr">remove_ivp_coverage</td><td>C1</td><td>يحذف CDI من كل الـ IVPs.</td></tr>
+  <tr><td class="ltr">grant_unused_cdi</td><td>C2</td><td>يعطي triple صلاحية على CDI لا يستعمله الـ TP.</td></tr>
+  <tr><td class="ltr">violate_separation_of_duty</td><td>C3</td><td>يعطي مستخدماً الإجراء المتعارض.</td></tr>
+  <tr><td class="ltr">remove_audit_logging / drop_audit_log</td><td>C4</td><td>TP لا يسجّل، أو النظام بلا سجل.</td></tr>
+  <tr><td class="ltr">skip_input_validation</td><td>C5</td><td>TP يقرأ UDI دون تحقق.</td></tr>
+  <tr><td class="ltr">orphan_writer_tp</td><td>E1</td><td>TP يكتب لكن لا أحد مصرح له به (warning).</td></tr>
+  <tr><td class="ltr">certifier_executes</td><td>E4</td><td>المصادِق يحصل على صلاحية تنفيذ.</td></tr>
+  <tr><td class="ltr">3 composites</td><td>C1+C3، C4+C5، C2+E4</td><td>أمثلة متعددة الأخطاء.</td></tr>
+</table>
+<p>كل mutation يضيف أيضاً <strong>جملة إنجليزية</strong> إلى الوصف تصف الخلل (مثلاً: <span class="en">“Certifier 'internal_auditor' can now also run 'post_deposit'.”</span>)، فيتعلم الـ LLM الربط بين النص والمخالفة.</p>
+<h3>شكل سطر واحد في examples.jsonl</h3>
+<pre>{"id": "bank_branch__certifier_executes", "scenario_id": "bank_branch", "domain": "finance",
+ "mutation": "certifier_executes", "description": "A bank branch keeps ... Certifier 'internal_auditor' can now also run 'post_deposit'.",
+ "model": { ... }, "expected_rules": ["E4"], "is_compliant": false,
+ "violations": [{"rule_id": "E4", "subject": "internal_auditor", "severity": "error", "message": "..."}]}</pre>
+<pre><span class="c"># build / validate the dataset</span>
+cd backend
+.venv\Scripts\python -m cw_tool.presentation.cli validate
+.venv\Scripts\python -m cw_tool.presentation.cli build      <span class="c"># → dataset/build/examples.jsonl</span></pre>
+
+<!-- ============================== 14 ============================== -->
+<h1><span class="num">14.</span> كيف ندرّب الـ LLM: ثلاث طرق</h1>
+<p>"التدريب" له ثلاثة مستويات. <strong>نصيحتنا: نفّذوا الثلاثة وقارنوا بينها</strong> — المقارنة نفسها هي فصل النتائج في المذكرة.</p>
+<table>
+  <tr><th style="width:22%">المستوى</th><th>الفكرة</th><th style="width:18%">التكلفة</th><th style="width:18%">الحالة</th></tr>
+  <tr><td>1. Prompt + Few-shot</td><td>لا تغيير في أوزان النموذج. نعطيه تعليمات + أمثلة داخل البرومبت.</td><td>صفر تدريب</td><td><span class="label ok">منجز</span></td></tr>
+  <tr><td>2. RAG</td><td>نخزّن الأمثلة ونسترجع الأقرب تلقائياً لكل طلب. النظام "يتعلم" بإضافة أمثلة.</td><td>منخفضة</td><td><span class="label ok">منجز (TF-IDF)</span> — الترقية إلى Embeddings مقترحة</td></tr>
+  <tr><td>3. Fine-tuning (LoRA)</td><td>نعدّل جزءاً صغيراً من أوزان نموذج مفتوح على أزواج (وصف ← JSON).</td><td>GPU (Colab مجاني يكفي)</td><td><span class="label warn">متبقٍّ</span></td></tr>
+</table>
+
+<h2>المستوى 2 بالتفصيل: ترقية الـ RAG إلى Embeddings</h2>
+<ol>
+  <li>اختيار نموذج embeddings (مثل <span class="mono">all-MiniLM-L6-v2</span> أو <span class="mono">bge-small-en</span> عبر sentence-transformers، أو embeddings من Ollama).</li>
+  <li>تحويل وصف كل سيناريو إلى متجه وتخزينه (ChromaDB أو مجرد ملف numpy).</li>
+  <li>كتابة <span class="mono">EmbeddingExampleRetriever</span> ينفذ نفس الـ port <span class="mono">ExampleRetriever</span> — <strong>لا يتغير أي سطر آخر</strong> (Open/Closed).</li>
+  <li>قياس: هل الأمثلة المسترجعة أنسب؟ هل تحسنت دقة الاستخراج مقارنة بـ TF-IDF؟</li>
+</ol>
+
+<h2>المستوى 3 بالتفصيل: Fine-tuning بـ LoRA خطوة بخطوة</h2>
+<figure>
+<svg viewBox="0 0 760 150" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#33415c"/></marker></defs>
+  <rect width="760" height="150" fill="#fbfcfe" rx="10"/>
+  <g>
+    <rect x="12" y="45" width="112" height="60" rx="8" fill="#fff" stroke="#33415c"/><text x="68" y="71" text-anchor="middle" font-weight="700">Expand data</text><text x="68" y="89" text-anchor="middle" font-size="10.5" fill="#5b6475">500–1000 rows</text>
+    <rect x="138" y="45" width="112" height="60" rx="8" fill="#fff" stroke="#33415c"/><text x="194" y="71" text-anchor="middle" font-weight="700">Split</text><text x="194" y="89" text-anchor="middle" font-size="10.5" fill="#5b6475">by scenario</text>
+    <rect x="264" y="45" width="112" height="60" rx="8" fill="#fff" stroke="#33415c"/><text x="320" y="71" text-anchor="middle" font-weight="700">Chat format</text><text x="320" y="89" text-anchor="middle" font-size="10.5" fill="#5b6475">system/user/assistant</text>
+    <rect x="390" y="45" width="112" height="60" rx="8" fill="#fdf3e2" stroke="#9a5b00"/><text x="446" y="71" text-anchor="middle" font-weight="700">LoRA training</text><text x="446" y="89" text-anchor="middle" font-size="10.5" fill="#5b6475">Colab GPU</text>
+    <rect x="516" y="45" width="112" height="60" rx="8" fill="#fff" stroke="#33415c"/><text x="572" y="71" text-anchor="middle" font-weight="700">Export GGUF</text><text x="572" y="89" text-anchor="middle" font-size="10.5" fill="#5b6475">→ Ollama</text>
+    <rect x="642" y="45" width="106" height="60" rx="8" fill="#1f7a3f"/><text x="695" y="71" text-anchor="middle" font-weight="700" fill="#fff">Evaluate</text><text x="695" y="89" text-anchor="middle" font-size="10.5" fill="#dff2e5">in the tool</text>
+  </g>
+  <line x1="124" y1="75" x2="136" y2="75" stroke="#33415c" stroke-width="1.6" marker-end="url(#a5)"/>
+  <line x1="250" y1="75" x2="262" y2="75" stroke="#33415c" stroke-width="1.6" marker-end="url(#a5)"/>
+  <line x1="376" y1="75" x2="388" y2="75" stroke="#33415c" stroke-width="1.6" marker-end="url(#a5)"/>
+  <line x1="502" y1="75" x2="514" y2="75" stroke="#33415c" stroke-width="1.6" marker-end="url(#a5)"/>
+  <line x1="628" y1="75" x2="640" y2="75" stroke="#33415c" stroke-width="1.6" marker-end="url(#a5)"/>
+</svg>
+<figcaption>الشكل 6 — مسار الـ Fine-tuning من الـ Dataset إلى نموذج محلي يُستعمل داخل الأداة.</figcaption>
+</figure>
+
+<h4>الخطوة 1 — توسيع البيانات إلى 500–1000 مثال</h4>
+<ul>
+  <li>إضافة 20–30 سيناريو جديداً يدوياً (أنظمة أكثر تعقيداً: 5–6 TPs، أكثر من SoD، أكثر من UDI).</li>
+  <li><strong>إعادة صياغة الأوصاف (Paraphrasing):</strong> نطلب من Claude 3–5 صياغات مختلفة لكل وصف (نفس المعنى، كلمات مختلفة) — ثم مراجعة بشرية سريعة. هذا يعلم النموذج ألّا يحفظ النص.</li>
+  <li>الـ mutations الحالية تضاعف كل سيناريو ×13 تلقائياً، مع ضمان صحة التسميات.</li>
+</ul>
+<h4>الخطوة 2 — التقسيم الصحيح (مهم جداً!)</h4>
+<p>نقسّم <strong>حسب السيناريو</strong> وليس حسب السطر: 70% تدريب، 15% تحقق، 15% اختبار. لو وضعنا نسخة معيبة من "البنك" في التدريب وأخرى في الاختبار، يكون النموذج قد رأى الإجابة تقريباً — هذا يسمى <strong class="en">data leakage</strong> وستسأل عنه اللجنة.</p>
+<h4>الخطوة 3 — صيغة المحادثة</h4>
+<pre>{"messages": [
+  {"role": "system",    "content": "&lt;same SYSTEM_PROMPT as the tool&gt;"},
+  {"role": "user",      "content": "Translate the system description below ... &lt;description&gt;...&lt;/description&gt;"},
+  {"role": "assistant", "content": "{\"users\": [...], \"cdis\": [...], ... }"}
+]}</pre>
+<p>استعملا <strong>نفس</strong> البرومبت المستعمل في الأداة (<span class="mono">prompts.py</span>) حتى يتصرف النموذج المدرَّب بنفس الطريقة داخلها.</p>
+<h4>الخطوة 4 — التدريب على Google Colab</h4>
+<table class="small">
+  <tr><th style="width:30%">الإعداد</th><th>القيمة المقترحة</th></tr>
+  <tr><td>النموذج الأساسي</td><td><span class="mono">Qwen2.5-7B-Instruct</span> أو <span class="mono">Llama-3.1-8B-Instruct</span> (جيدان في JSON)</td></tr>
+  <tr><td>المكتبات</td><td>Unsloth (أسرع وأخف ذاكرة) أو Hugging Face <span class="mono">transformers + peft + trl (SFTTrainer)</span></td></tr>
+  <tr><td>التكميم</td><td>4-bit (QLoRA) ليتسع على GPU مجاني T4 (16GB)</td></tr>
+  <tr><td>LoRA</td><td><span class="mono">r = 16, alpha = 32, dropout = 0.05</span>، على طبقات attention وMLP</td></tr>
+  <tr><td>التدريب</td><td><span class="mono">lr = 2e-4</span>، 2–3 epochs، <span class="mono">max_seq_len ≈ 4096</span>، batch فعلي ≈ 8</td></tr>
+  <tr><td>المراقبة</td><td>خسارة التدريب والتحقق؛ توقفا إذا بدأت خسارة التحقق ترتفع (overfitting)</td></tr>
+</table>
+<pre><span class="c"># sketch (Unsloth + TRL) — run on Colab, not in the project venv</span>
+<span class="k">from</span> unsloth <span class="k">import</span> FastLanguageModel
+<span class="k">from</span> trl <span class="k">import</span> SFTTrainer, SFTConfig
+<span class="k">from</span> datasets <span class="k">import</span> load_dataset
+
+model, tok = FastLanguageModel.from_pretrained(<span class="s">"unsloth/Qwen2.5-7B-Instruct"</span>, load_in_4bit=True, max_seq_length=4096)
+model = FastLanguageModel.get_peft_model(model, r=16, lora_alpha=32, lora_dropout=0.05,
+          target_modules=[<span class="s">"q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"</span>])
+data = load_dataset(<span class="s">"json"</span>, data_files={<span class="s">"train"</span>: <span class="s">"train.jsonl"</span>, <span class="s">"validation"</span>: <span class="s">"val.jsonl"</span>})
+trainer = SFTTrainer(model=model, tokenizer=tok, train_dataset=data[<span class="s">"train"</span>], eval_dataset=data[<span class="s">"validation"</span>],
+          args=SFTConfig(num_train_epochs=3, learning_rate=2e-4, per_device_train_batch_size=2,
+                         gradient_accumulation_steps=4, eval_strategy=<span class="s">"epoch"</span>, output_dir=<span class="s">"out"</span>))
+trainer.train()
+model.save_pretrained_gguf(<span class="s">"cw-qwen-lora"</span>, tok, quantization_method=<span class="s">"q4_k_m"</span>)   <span class="c"># → for Ollama</span></pre>
+<p class="small muted">تحقّقا من أسماء الدوال في توثيق الإصدار الذي ستثبّتانه من Unsloth/TRL — هذه المكتبات تتغير بسرعة.</p>
+<h4>الخطوة 5 — التشغيل داخل الأداة</h4>
+<pre>ollama create cw-qwen -f Modelfile          <span class="c"># Modelfile: FROM ./cw-qwen-lora.gguf</span>
+<span class="c"># backend/.env</span>
+CW_LLM_PROVIDER=ollama
+CW_LLM_MODEL=cw-qwen</pre>
+<p>لا يتغير أي كود: الـ <span class="mono">OllamaLlmClient</span> جاهز ومختبر.</p>
+
+<!-- ============================== 15 ============================== -->
+<h1><span class="num">15.</span> التقييم: المقاييس والتجارب</h1>
+<h2>المقاييس</h2>
+<table>
+  <tr><th style="width:30%">المقياس</th><th>كيف يُحسب</th></tr>
+  <tr><td>JSON validity rate</td><td>نسبة الردود التي تمر في الـ codec من أول محاولة.</td></tr>
+  <tr><td>Extraction F1 (لكل عنصر)</td><td>مقارنة مجموعات users، CDIs، UDIs، TPs، triples المستخرجة مع الحقيقة (precision، recall، F1). يلزم توحيد الأسماء (lowercase/snake_case) أو مطابقة تقريبية.</td></tr>
+  <tr><td>Violation detection P/R/F1</td><td>هل القواعد التي يكسرها النموذج المستخرج = <span class="mono">expected_rules</span>؟ هذا أهم مقياس: هل وصلنا إلى نفس التشخيص الأمني؟</td></tr>
+  <tr><td>Repair success rate</td><td>نسبة الحالات التي وصلت إلى صفر مخالفات، ومتوسط عدد الجولات.</td></tr>
+  <tr><td>Faithfulness of repair</td><td>هل الإصلاح أبقى على المستخدمين والبيانات الأصلية؟ (حجم التغيير).</td></tr>
+  <tr><td>Cost &amp; latency</td><td>عدد الـ tokens والوقت لكل تحليل.</td></tr>
+</table>
+<h2>التجارب المقترحة (جدول النتائج في المذكرة)</h2>
+<table>
+  <tr><th>الإعداد</th><th>Validity</th><th>Extraction F1</th><th>Violation F1</th><th>Repair rate</th><th>Cost/latency</th></tr>
+  <tr><td>Claude — zero-shot</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+  <tr><td>Claude — few-shot ثابت</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+  <tr><td>Claude — RAG (TF-IDF)</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+  <tr><td>Claude — RAG (Embeddings)</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+  <tr><td>Qwen 7B محلي — few-shot</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+  <tr><td>Qwen 7B + LoRA</td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+</table>
+<div class="box note small"><strong>للتنفيذ:</strong> أمر CLI جديد <span class="mono">evaluate</span> يمر على مجموعة الاختبار، يستدعي <span class="mono">AnalyzeSystemUseCase</span>، ويحسب المقاييس ويكتب CSV/جدولاً. <strong>انتبها:</strong> كل تشغيل على Claude يكلّف مالاً — جرّبا أولاً على 10 أمثلة لتقدير التكلفة.</div>
+
+<!-- ============================== PART 4 ============================== -->
+<h1><span class="num">16.</span> كيف ننشئ المخططات</h1>
+<p>نحتاج نوعين من المخططات: <strong>مخططات المذكرة (UML)</strong>، و<strong>مخطط النموذج داخل التطبيق</strong> (ميزة).</p>
+<h2>أ) مخططات المذكرة</h2>
+<table>
+  <tr><th style="width:24%">المخطط</th><th>ماذا يُظهر</th><th style="width:22%">الأداة المقترحة</th></tr>
+  <tr><td>Use Case</td><td>المستخدم: يصف نظاماً، يحلل، يعدّل، يتحقق، يصدّر. المدقق: يراجع.</td><td>draw.io / PlantUML</td></tr>
+  <tr><td>Class diagram</td><td>كلاسات الـ domain (ClarkWilsonModel، TP، IVP، AccessTriple، IntegrityRule وأبناؤها).</td><td>PlantUML</td></tr>
+  <tr><td>Sequence diagram</td><td>رحلة "Analyze with AI" (الفصل 6) بين UI ← API ← UseCase ← LLM ← Verifier.</td><td>PlantUML / Mermaid</td></tr>
+  <tr><td>Component / Package</td><td>الطبقات الأربع وقاعدة الاعتماد (الشكل 3).</td><td>draw.io</td></tr>
+  <tr><td>Deployment</td><td>المتصفح، خادم FastAPI، Claude API أو Ollama على GPU.</td><td>draw.io</td></tr>
+  <tr><td>Activity</td><td>حلقة الإصلاح (الشكل 4).</td><td>PlantUML</td></tr>
+</table>
+<p><strong>نصيحة:</strong> استعملا <strong>PlantUML أو Mermaid</strong> (مخطط كنص) وضعا الملفات في <span class="mono">docs/diagrams/</span> داخل git — تبقى متزامنة مع الكود ويسهل تعديلها. مثال sequence:</p>
+<pre>@startuml
+actor User
+participant "AnalysisPanel" as UI
+participant "FastAPI /models/analyze" as API
+participant "AnalyzeSystemUseCase" as UC
+participant "LLM (Claude/Ollama)" as LLM
+participant "Verifier" as V
+User -> UI : description
+UI -> API : POST {description}
+API -> UC : execute(description)
+UC -> LLM : extract (schema + few-shot)
+LLM --> UC : model JSON
+UC -> V : verify(model)
+V --> UC : violations
+loop until no violations (max 3)
+  UC -> LLM : repair(model, violations)
+  LLM --> UC : explanations + fixed model
+  UC -> V : verify(fixed)
+end
+UC --> API : AnalysisResult
+API --> UI : JSON
+@enduml</pre>
+<h2>ب) رسم النموذج داخل التطبيق (ميزة متبقية)</h2>
+<p>عرض النموذج كمخطط تفاعلي يجعل الأداة مقنعة جداً في العرض:</p>
+<ul>
+  <li><strong>المكتبة:</strong> React Flow (<span class="mono">@xyflow/react</span>) مع تخطيط تلقائي (dagre أو elkjs).</li>
+  <li><strong>العُقد:</strong> المستخدمون (دوائر زرقاء)، الـ TPs (مستطيلات)، الـ CDIs (خضراء)، الـ UDIs (برتقالية)، الـ IVPs (منقطة)، السجل.</li>
+  <li><strong>الحواف:</strong> مستخدم ← TP (triple)، UDI ← TP (قراءة)، TP ← CDI (كتابة)، IVP ⇢ CDI (فحص)، خط أحمر متقطع بين TPs متعارضة (SoD).</li>
+  <li><strong>تلوين المخالفات:</strong> العنصر المخالف (<span class="mono">violation.subject</span>) يُلوّن بالأحمر مع tooltip يعرض الرسالة والشرح.</li>
+  <li><strong>معمارياً:</strong> دالة نقية <span class="mono">toGraph(model, report) → {nodes, edges}</span> في طبقة application، مختبرة بالكامل، ثم مكوّن عرض بسيط.</li>
+</ul>
+
+<!-- ============================== 17 ============================== -->
+<h1><span class="num">17.</span> أين وصلنا؟ وما المتبقي؟</h1>
+<table>
+  <tr><th style="width:6%">#</th><th style="width:34%">المرحلة</th><th>المحتوى</th><th style="width:15%">الحالة</th></tr>
+  <tr><td>1</td><td>المحقق + API + واجهة</td><td>8 قواعد، FastAPI، React، اختبارات كاملة.</td><td><span class="label ok">منجز</span></td></tr>
+  <tr><td>2</td><td>الـ Dataset</td><td>20 سيناريو ← 260 مثالاً، 12 mutation، CLI، quality gate.</td><td><span class="label ok">منجز</span></td></tr>
+  <tr><td>3</td><td>ربط الـ LLM</td><td>Claude + Ollama، استخراج، شرح، حلقة إصلاح، RAG بسيط، لوحة AI.</td><td><span class="label ok">منجز</span> (لم يُجرَّب بمفتاح حقيقي بعد)</td></tr>
+  <tr><td>4</td><td>أول تجربة حقيقية</td><td>تشغيل الأداة بمفتاح Claude على عدة سيناريوهات وضبط البرومبت.</td><td><span class="label warn">التالي</span></td></tr>
+  <tr><td>5</td><td>رسم النموذج</td><td>React Flow + تلوين المخالفات.</td><td>متبقٍّ</td></tr>
+  <tr><td>6</td><td>وضع المحاكاة (اختياري)</td><td>تنفيذ سيناريوهات: مسموح/مرفوض + سجل + E3.</td><td>متبقٍّ</td></tr>
+  <tr><td>7</td><td>توسيع الـ Dataset + Embeddings</td><td>سيناريوهات أعقد، إعادة صياغة، retriever بالـ embeddings.</td><td>متبقٍّ</td></tr>
+  <tr><td>8</td><td>التقييم</td><td>أمر <span class="mono">evaluate</span>، المقاييس، جدول المقارنة.</td><td>متبقٍّ</td></tr>
+  <tr><td>9</td><td>Fine-tuning LoRA</td><td>Colab، GGUF، Ollama، مقارنة.</td><td>متبقٍّ</td></tr>
+  <tr><td>10</td><td>المذكرة + العرض</td><td>الفصول، المخططات، الشرائح، التدريب على المناقشة.</td><td>متبقٍّ</td></tr>
+</table>
+
+<h2>تقسيم مقترح للعمل بينكما</h2>
+<div class="grid2">
+  <div class="box">
+    <h4>الطالب A — "المحرك والبيانات والتقييم"</h4>
+    <ul class="small">
+      <li>فهم وصيانة الـ domain (القواعد) وإضافة قواعد/حالات جديدة.</li>
+      <li>توسيع الـ Dataset وكتابة السيناريوهات الجديدة.</li>
+      <li>أمر <span class="mono">evaluate</span> والمقاييس وجدول النتائج.</li>
+      <li>الـ Fine-tuning على Colab.</li>
+      <li>فصول المذكرة: الإطار النظري، الـ Dataset، النتائج.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h4>الطالب B — "الواجهة والذكاء الاصطناعي والعرض"</h4>
+    <ul class="small">
+      <li>ضبط البرومبتات والتجارب الأولى مع Claude.</li>
+      <li>رسم النموذج (React Flow) ووضع المحاكاة.</li>
+      <li>ترقية الـ RAG إلى Embeddings.</li>
+      <li>المخططات UML والعرض التقديمي.</li>
+      <li>فصول المذكرة: المعمارية، التنفيذ، الواجهة.</li>
+    </ul>
+  </div>
+</div>
+<div class="box note small"><strong>قاعدة العمل المشترك:</strong> كل منكما يعمل على فرع git خاص (branch)، ولا يُدمج أي شيء دون أن تمر كل الاختبارات. كل أسبوع: اجتماع 30 دقيقة لعرض ما تم وما يعيق.</div>
+
+<h2>جدول زمني مقترح (≈ 12 أسبوعاً)</h2>
+<table class="small">
+  <tr><th>الأسابيع</th><th>الطالب A</th><th>الطالب B</th></tr>
+  <tr><td>1–2</td><td>دراسة الكود والنظرية، تجارب أولى على السيناريوهات</td><td>تشغيل Claude، ضبط البرومبت، دراسة الواجهة</td></tr>
+  <tr><td>3–4</td><td>توسيع الـ Dataset (+20 سيناريو، paraphrasing)</td><td>رسم النموذج React Flow</td></tr>
+  <tr><td>5–6</td><td>أمر evaluate + المقاييس</td><td>وضع المحاكاة + Embeddings retriever</td></tr>
+  <tr><td>7–8</td><td>Fine-tuning LoRA على Colab</td><td>تشغيل التجارب على Claude (zero/few/RAG)</td></tr>
+  <tr><td>9–10</td><td>تجارب النموذج المحلي + جدول النتائج</td><td>مخططات UML + تحسينات الواجهة</td></tr>
+  <tr><td>11–12</td><td colspan="2" style="text-align:center">كتابة المذكرة معاً، الشرائح، تدريب على المناقشة</td></tr>
+</table>
+
+<!-- ============================== 18 ============================== -->
+<h1><span class="num">18.</span> تشغيل المشروع على جهازكما</h1>
+<h3>المتطلبات</h3>
+<p>Python 3.12+، Node.js 20+، Git. (اختياري: Ollama لنموذج محلي، مفتاح Claude من console.anthropic.com.)</p>
+<h3>الـ Backend</h3>
+<pre>cd D:\clark-wilson-tool\backend
+python -m venv .venv
+.venv\Scripts\pip install -e ".[dev]"
+copy .env.example .env          <span class="c"># then put CW_LLM_PROVIDER and ANTHROPIC_API_KEY inside</span>
+.venv\Scripts\python -m uvicorn cw_tool.main:app --app-dir src --port 8000
+<span class="c"># API docs: http://localhost:8000/docs</span></pre>
+<h3>الـ Frontend</h3>
+<pre>cd D:\clark-wilson-tool\frontend
+npm install
+npm run dev                     <span class="c"># http://localhost:5173</span></pre>
+<h3>الاختبارات والجودة</h3>
+<pre>cd backend
+.venv\Scripts\python -m pytest              <span class="c"># tests + coverage (fails below 95%)</span>
+.venv\Scripts\python -m ruff check src tests
+.venv\Scripts\python -m mypy
+cd ..\frontend
+npm run coverage
+npm run typecheck</pre>
+<div class="box warn small"><strong>الأمان:</strong> ملف <span class="mono">.env</span> في <span class="mono">.gitignore</span>. لا تضعا المفتاح أبداً في الكود أو في رسالة أو في لقطة شاشة. إن تسرّب، احذفاه فوراً من console.anthropic.com وأنشئا مفتاحاً جديداً.</div>
+
+<!-- ============================== 19 ============================== -->
+<h1><span class="num">19.</span> هيكل المذكرة المقترح</h1>
+<ol>
+  <li><strong>مقدمة عامة:</strong> السياق، الإشكالية (صعوبة التحقق اليدوي من السلامة)، الأهداف، المساهمات، خطة المذكرة.</li>
+  <li><strong>الفصل 1 — نماذج الأمن وسلامة البيانات:</strong> CIA، BLP، Biba، Clark–Wilson بالتفصيل (الفصلان 3–4 هنا)، مقارنة.</li>
+  <li><strong>الفصل 2 — الذكاء الاصطناعي والنماذج اللغوية:</strong> LLMs، prompt engineering، few-shot، RAG، fine-tuning/LoRA، structured outputs، neuro-symbolic AI، أعمال سابقة (LLMs لتوليد سياسات الوصول، formal verification بمساعدة LLM).</li>
+  <li><strong>الفصل 3 — التحليل والتصميم:</strong> المتطلبات، use cases، المعمارية، Clean Architecture، الأنماط، UML.</li>
+  <li><strong>الفصل 4 — التنفيذ:</strong> المحقق، الـ API، الواجهة، ربط الـ LLM، الاختبارات، لقطات شاشة.</li>
+  <li><strong>الفصل 5 — الـ Dataset والتجارب والنتائج:</strong> بناء الـ Dataset، بروتوكول التجارب، المقاييس، جدول المقارنة، تحليل الأخطاء.</li>
+  <li><strong>خاتمة وآفاق:</strong> الحدود (E3، حجم البيانات، اللغة الإنجليزية فقط)، العمل المستقبلي (محاكاة، دعم العربية، تحقق شكلي بـ Z3، ربط بأنظمة IoT حقيقية).</li>
+</ol>
+
+<!-- ============================== 20 ============================== -->
+<h1><span class="num">20.</span> أسئلة متوقعة في المناقشة</h1>
+<div class="box"><h4>لماذا لا تجعلون الـ LLM يحكم مباشرة إن كان النظام آمناً؟</h4><p>لأن الـ LLM احتمالي وقد يهلوس، والقرار الأمني يجب أن يكون حتمياً وقابلاً للتفسير والتكرار. لذلك الـ LLM يترجم ويشرح، والمحقق المبرمج يقرر (Neuro-Symbolic).</p></div>
+<div class="box"><h4>كيف تضمنون أن تسميات الـ Dataset صحيحة؟</h4><p>بالتحقق المزدوج: التسمية معروفة من طريقة البناء (Mutation)، ثم المحقق يفحص كل مثال؛ أي اختلاف يوقف البناء. وكل ذلك مغطى باختبارات.</p></div>
+<div class="box"><h4>أليس 260 مثالاً قليلة للتدريب؟</h4><p>نعم للتدريب الكامل، لذلك نستعمل few-shot وRAG أولاً، ثم LoRA الذي يحتاج مئات الأمثلة فقط، مع توسيع البيانات بالـ paraphrasing وسيناريوهات جديدة، وتقسيم حسب السيناريو لتجنب التسرب.</p></div>
+<div class="box"><h4>ماذا لو أصلح الـ LLM النموذج بطريقة "غش" (حذف كل شيء)؟</h4><p>البرومبت يطلب أصغر تغيير واقعي والإبقاء على العناصر الأصلية، ونقيس "أمانة الإصلاح" كمقياس. ويبقى النموذج المستخرج الأصلي معروضاً للمستخدم بجانب المقترح.</p></div>
+<div class="box"><h4>ما علاقة المشروع بالـ IoT؟</h4><p>الأجهزة والبوابات مستخدمون، وقراءات الحساسات UDIs، والبوابة TP يجب أن تتحقق منها (C5)، والسجلات CDIs. لدينا 5 سيناريوهات IoT (عدادات ذكية، SCADA، أبواب ذكية، سلسلة تبريد...).</p></div>
+<div class="box"><h4>لماذا Clean Architecture؟ أليست معقدة لمشروع تخرج؟</h4><p>لأنها سمحت بتبديل الـ LLM (Claude ↔ Ollama) والـ retriever دون تغيير المنطق، واختبار كل شيء دون شبكة. والدليل: أكثر من 530 اختباراً وتغطية 100%.</p></div>
+<div class="box"><h4>هل هي محاكاة؟</h4><p>لا، أداة نمذجة وتحقق ساكن للتصميم. وضع المحاكاة إضافة توضح قواعد التنفيذ أثناء التشغيل (الفصل 2).</p></div>
+
+<!-- ============================== 21 ============================== -->
+<h1><span class="num">21.</span> قاموس المصطلحات</h1>
+<table class="small">
+  <tr><th style="width:26%">المصطلح</th><th>المعنى</th></tr>
+  <tr><td class="en">Integrity</td><td>سلامة البيانات: صحتها وعدم التلاعب بها.</td></tr>
+  <tr><td class="en">CDI / UDI</td><td>بيانات محمية / بيانات غير موثوقة.</td></tr>
+  <tr><td class="en">TP / IVP</td><td>إجراء تحويل مصادق عليه / إجراء تحقق من السلامة.</td></tr>
+  <tr><td class="en">Access triple</td><td>(مستخدم، إجراء، بيانات): صلاحية تنفيذ.</td></tr>
+  <tr><td class="en">Separation of Duty (SoD)</td><td>فصل المهام: منع شخص واحد من إتمام عملية حساسة وحده.</td></tr>
+  <tr><td class="en">Certifier</td><td>المصادِق: يعتمد الإجراءات والصلاحيات ولا ينفذها.</td></tr>
+  <tr><td class="en">LLM</td><td>نموذج لغوي كبير (Claude، Qwen، Llama...).</td></tr>
+  <tr><td class="en">Prompt / System prompt</td><td>التعليمات المرسلة للنموذج / التعليمات الثابتة التي تحدد دوره.</td></tr>
+  <tr><td class="en">Few-shot</td><td>إعطاء النموذج أمثلة محلولة داخل البرومبت.</td></tr>
+  <tr><td class="en">RAG</td><td>استرجاع معلومات/أمثلة ذات صلة وإضافتها للبرومبت تلقائياً.</td></tr>
+  <tr><td class="en">Embeddings</td><td>تمثيل النص كمتجه أرقام لقياس التشابه في المعنى.</td></tr>
+  <tr><td class="en">Fine-tuning / LoRA / QLoRA</td><td>تدريب إضافي للنموذج / تدريب جزء صغير من الأوزان / نفس الشيء مع نموذج مكمّم 4-bit.</td></tr>
+  <tr><td class="en">Structured Outputs</td><td>إجبار النموذج على إخراج JSON يطابق Schema.</td></tr>
+  <tr><td class="en">Neuro-Symbolic AI</td><td>دمج شبكة عصبية (LLM) مع منطق رمزي حتمي (قواعد).</td></tr>
+  <tr><td class="en">Mutation operator</td><td>تحويل يحقن خطأ معروفاً في نموذج سليم.</td></tr>
+  <tr><td class="en">Data leakage</td><td>تسرب معلومات من بيانات الاختبار إلى التدريب، يضخّم النتائج كذباً.</td></tr>
+  <tr><td class="en">Clean Architecture / Port / Adapter</td><td>تنظيم الكود في طبقات / واجهة مجردة / تنفيذ ملموس لها.</td></tr>
+  <tr><td class="en">DTO</td><td>كائن نقل بيانات يمثل عقد الـ API.</td></tr>
+  <tr><td class="en">CORS</td><td>آلية المتصفح التي تحدد أي موقع مسموح له باستدعاء الـ API.</td></tr>
+  <tr><td class="en">Coverage</td><td>نسبة الكود التي تنفذها الاختبارات.</td></tr>
+</table>
+<p class="muted small" style="margin-top:6mm">نهاية الدليل — حدّثاه كلما تقدّم المشروع، فهو أساس جاهز لفصول المذكرة.</p>
+
+</body>
+</html>

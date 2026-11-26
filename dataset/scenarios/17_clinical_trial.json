@@ -1,0 +1,30 @@
+{
+  "id": "clinical_trial",
+  "domain": "healthcare",
+  "title": "Clinical trial data management",
+  "description": "A clinical trial keeps subject data, an unblinding register and a trial audit trail. Study nurses enter case report forms into the subject data after validating them. Data managers resolve data queries in the subject data. The principal investigator may unblind a subject, recording it in the unblinding register, and can view a read-only interim report. The data manager must never be able to unblind subjects. A trial monitor certifies the procedures and verifies the data.",
+  "model": {
+    "users": ["study_nurse", "data_manager", "principal_investigator", "trial_monitor"],
+    "certifiers": ["trial_monitor"],
+    "cdis": ["subject_data", "unblinding_register", "trial_audit_trail"],
+    "udis": ["case_report_form"],
+    "tps": [
+      {"name": "enter_case_report", "reads": ["case_report_form"], "writes": ["subject_data", "trial_audit_trail"], "validates_input": true},
+      {"name": "resolve_query", "reads": ["subject_data"], "writes": ["subject_data", "trial_audit_trail"]},
+      {"name": "unblind_subject", "reads": ["subject_data"], "writes": ["unblinding_register", "trial_audit_trail"]},
+      {"name": "interim_report", "reads": ["subject_data"]}
+    ],
+    "ivps": [
+      {"name": "source_data_verification", "checks": ["subject_data", "trial_audit_trail"]},
+      {"name": "review_unblinding", "checks": ["unblinding_register"]}
+    ],
+    "triples": [
+      {"user": "study_nurse", "tp": "enter_case_report", "cdis": ["subject_data", "trial_audit_trail"]},
+      {"user": "data_manager", "tp": "resolve_query", "cdis": ["subject_data", "trial_audit_trail"]},
+      {"user": "principal_investigator", "tp": "unblind_subject", "cdis": ["unblinding_register", "trial_audit_trail"]},
+      {"user": "principal_investigator", "tp": "interim_report", "cdis": ["subject_data"]}
+    ],
+    "separation_of_duties": [{"first_tp": "resolve_query", "second_tp": "unblind_subject"}],
+    "audit_log": "trial_audit_trail"
+  }
+}

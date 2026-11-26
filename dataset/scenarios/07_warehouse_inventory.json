@@ -1,0 +1,30 @@
+{
+  "id": "warehouse_inventory",
+  "domain": "logistics",
+  "title": "Warehouse inventory control",
+  "description": "A warehouse tracks stock levels, a purchase order book and an inventory log. Receiving clerks book incoming goods from barcode scans, which are validated against the product catalogue. Inventory controllers adjust stock levels after physical counts. The logistics manager creates purchase orders from stock levels and can view a read-only stock report. The clerk who receives goods may not adjust stock. A stock auditor certifies the procedures and verifies the inventory.",
+  "model": {
+    "users": ["receiving_clerk", "inventory_controller", "logistics_manager", "stock_auditor"],
+    "certifiers": ["stock_auditor"],
+    "cdis": ["stock_level", "purchase_order_book", "inventory_log"],
+    "udis": ["barcode_scan"],
+    "tps": [
+      {"name": "receive_goods", "reads": ["barcode_scan"], "writes": ["stock_level", "inventory_log"], "validates_input": true},
+      {"name": "adjust_stock", "reads": ["stock_level"], "writes": ["stock_level", "inventory_log"]},
+      {"name": "create_purchase_order", "reads": ["stock_level"], "writes": ["purchase_order_book", "inventory_log"]},
+      {"name": "stock_report", "reads": ["stock_level", "purchase_order_book"]}
+    ],
+    "ivps": [
+      {"name": "cycle_count", "checks": ["stock_level", "inventory_log"]},
+      {"name": "review_purchase_orders", "checks": ["purchase_order_book"]}
+    ],
+    "triples": [
+      {"user": "receiving_clerk", "tp": "receive_goods", "cdis": ["stock_level", "inventory_log"]},
+      {"user": "inventory_controller", "tp": "adjust_stock", "cdis": ["stock_level", "inventory_log"]},
+      {"user": "logistics_manager", "tp": "create_purchase_order", "cdis": ["purchase_order_book", "inventory_log"]},
+      {"user": "logistics_manager", "tp": "stock_report", "cdis": ["stock_level", "purchase_order_book"]}
+    ],
+    "separation_of_duties": [{"first_tp": "receive_goods", "second_tp": "adjust_stock"}],
+    "audit_log": "inventory_log"
+  }
+}

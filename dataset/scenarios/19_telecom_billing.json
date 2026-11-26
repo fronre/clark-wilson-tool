@@ -1,0 +1,28 @@
+{
+  "id": "telecom_billing",
+  "domain": "telecom",
+  "title": "Telecom usage billing",
+  "description": "A mobile operator keeps usage records, subscriber invoices and a billing log. A mediation system rates call detail records from the network, validating their format and origin before storing usage. Billing analysts adjust usage records after customer disputes. The billing manager generates invoices from usage records. An analyst who adjusts usage must not generate invoices. A revenue assurance auditor certifies the procedures and reconciles usage and invoices.",
+  "model": {
+    "users": ["mediation_system", "billing_analyst", "billing_manager", "revenue_assurance_auditor"],
+    "certifiers": ["revenue_assurance_auditor"],
+    "cdis": ["usage_record", "subscriber_invoice", "billing_log"],
+    "udis": ["call_detail_record"],
+    "tps": [
+      {"name": "rate_usage", "reads": ["call_detail_record"], "writes": ["usage_record", "billing_log"], "validates_input": true},
+      {"name": "adjust_usage", "reads": ["usage_record"], "writes": ["usage_record", "billing_log"]},
+      {"name": "generate_invoice", "reads": ["usage_record"], "writes": ["subscriber_invoice", "billing_log"]}
+    ],
+    "ivps": [
+      {"name": "reconcile_usage", "checks": ["usage_record", "billing_log"]},
+      {"name": "audit_invoices", "checks": ["subscriber_invoice"]}
+    ],
+    "triples": [
+      {"user": "mediation_system", "tp": "rate_usage", "cdis": ["usage_record", "billing_log"]},
+      {"user": "billing_analyst", "tp": "adjust_usage", "cdis": ["usage_record", "billing_log"]},
+      {"user": "billing_manager", "tp": "generate_invoice", "cdis": ["subscriber_invoice", "billing_log"]}
+    ],
+    "separation_of_duties": [{"first_tp": "adjust_usage", "second_tp": "generate_invoice"}],
+    "audit_log": "billing_log"
+  }
+}
